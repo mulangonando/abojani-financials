@@ -1,0 +1,203 @@
+# Abojani Insight — MVP Definition (JSON Analysis Engine)
+
+## Goal
+Build a small, reliable service that:
+1) ingests a few high-signal Kenya-focused datasets,
+2) extracts/records policy “decisions” as structured events,
+3) computes simple indicators + baseline forecasts,
+4) returns results as JSON over a minimal Flask API.
+
+No dashboards, no reports, no role-based access, no human approval workflow in this service.
+
+## AI Services Concept (Within One Application)
+This application will eventually contain multiple AI services (separate tasks sharing the same data). For MVP, implement the minimum set needed to prove the “predict next half-year company results” use case.
+
+Future service (bank use-case): Loan demand surge forecasting
+- Target: forecast weekly loan applications/disbursements volume (aggregate counts only, not customer-level in MVP).
+- Inputs: policy events + FX + inflation proxies + seasonality features (school fees, holidays) + bank-provided historical aggregates.
+- Output: probability of “high-demand weeks” and an expected range, as JSON.
+
+## Non-Goals (Explicitly Out of Scope for MVP)
+- UI (dashboards), PDF/Excel reporting, alert routing to email/Slack
+- High-frequency trading, real-time streaming
+- Complex MLOps (feature store, distributed training, auto-retraining)
+- Enterprise SSO/roles/audit logs (keep security minimal)
+
+## MVP Choices vs Future Extensions
+MVP intentionally uses simple, single-machine choices to ship quickly (daily batch jobs, lightweight storage, minimal auth).
+
+Planned extensions (later, when needed):
+- **API framework:** keep MVP minimal (Flask is fine), with an easy path to **FastAPI** for stronger typing + OpenAPI docs.
+- **Deployment:** move from single VM to **Docker Compose**, then **Kubernetes** (and/or managed cloud services) when scale/availability requires it.
+- **Storage/compute:** evolve from SQLite/flat files to Postgres + object storage + dedicated training jobs.
+
+## MVP Data Sources (Minimal, Practical)
+Pick the easiest sources first, even if they are not perfect.
+
+### 1) CBK / Treasury “Decision Events” (Kenya)
+- Start with 1–2 event types:
+  - CBK Central Bank Rate (CBR) decision
+  - Treasury T-bill / bond auction result summary (optional)
+- Ingestion method (simple):
+  - Manual paste/upload OR periodic scrape of a known page + store extracted fields
+- Stored as structured events:
+  - event_type, decision_date, effective_date (if known), value (e.g., rate), delta, source_url, raw_text
+
+### 2) FX Rates (KES)
+- Start with: USDKES, EURKES, GBPKES
+- Ingestion method:
+  - One free FX API (or CSV import) + daily pull
+- Store daily close/mid.
+
+### 3) NSE Prices (Phase-2 within MVP window)
+Because data availability/licensing varies, MVP should support both:
+- Option A (fastest): CSV upload of end-of-day prices for a small set of tickers (e.g., 10–20 liquid names)
+- Option B: plug-in connector to a paid/approved provider later
+
+### 4) Half-Year Profit & Loss (P&L) Results (Required)
+To predict next half-year results, the MVP must ingest historical half-year financial results for NSE-listed companies.
+
+- Ingestion method (MVP): CSV upload (per company or combined file)
+- Start small: 5–20 companies first
+- Minimal fields (keep schema flexible):
+  - ticker/company_id
+  - period_start, period_end, report_date
+  - profit_before_tax and/or net_profit (pick one as the primary target)
+  - revenue (optional), EPS (optional)
+
+## Storage (Keep It Simple)
+- SQLite database (single file) for events + daily time series
+- Tables:
+  - `events` (policy decisions)
+  - `fx_rates_daily`
+  - `equities_prices_daily`
+  - `financials_half_year` (half-year P&L results)
+  - `ingest_runs` (job status + timestamps)
+
+## Analytics (Baseline, Useful)
+MVP focuses on “good baselines” that are easy to validate.
+
+### Signals computed (deterministic)
+- FX: returns, rolling volatility (7d/30d), trend (moving average cross)
+- Equities: returns, volatility, momentum (e.g., 20d), volume spike flag (if volume available)
+- Policy events: last decision, days since last decision, direction/magnitude of last change
+
+### Forecasts (simple + honest)
+Provide forecasts with uncertainty ranges.
+- FX: next 7/30 day direction probability + range using historical volatility
+- Equities (if data exists): next 7/30 day expected return range (baseline)
+
+### Half-Year P&L Forecast (Core MVP Outcome)
+Predict next half-year P&L for a given company using:
+- Previous half-year results (lag features)
+- Features aggregated over the current half-year window:
+  - FX level/returns/volatility (KES)
+  - Policy decision/event features (counts, last delta, days since last decision)
+  - Equity return/volatility over the half-year (if equities data exists)
+
+How the training data is formed (simple and correct for this use case):
+- Treat each half-year as one row (one training example) per company.
+- Features come from the half-year window (policy + FX + optional equity aggregates) plus previous-half lags.
+- The target is the company’s next half-year P&L value.
+
+This supports company-specific behavior (e.g., Safaricom as a telecom) while still using shared macro/policy/FX inputs.
+
+Start with simple baselines first:
+- Baseline A: repeat last half-year
+- Baseline B (optional): same half-year last year (if history allows)
+- Baseline C (optional): simple regression (Ridge/ElasticNet) on engineered half-year features
+
+Primary target (choose one to keep MVP tight): `net_profit` OR `profit_before_tax`.
+
+## Model Evaluation (Minimum Required)
+- Time-series backtesting (walk-forward) for any forecast output
+- Report these metrics in JSON:
+  - MAE / RMSE (numeric)
+  - Direction accuracy (up/down)
+  - Coverage of prediction intervals (did range contain actual?)
+
+For half-year P&L forecasts:
+- Backtest by half-year periods (train on earlier halves → predict next half)
+- Always compare against Baseline A (“repeat last half-year”)
+
+## Service API (Flask, JSON)
+Keep endpoints few and stable.
+
+### Health
+- `GET /health`
+  - Returns service status + DB connectivity
+
+### Ingestion
+- `POST /ingest/fx` (or scheduled job)
+- `POST /ingest/events` (accept raw text + metadata, or fetch URL)
+- `POST /ingest/equities` (CSV upload for EOD prices)
+- `POST /ingest/financials/half-year` (CSV upload for half-year P&L results)
+
+### Query / Output
+- `GET /latest` (top-level snapshot: FX, key events, market summary)
+- `GET /fx?pair=USDKES&window=30d`
+- `GET /equity?ticker=SCOM&window=90d`
+- `GET /signals?scope=fx|equities|macro`
+- `GET /forecast?scope=fx|equities&horizon=7d|30d`
+- `GET /forecast?scope=financials&horizon=half-year&ticker=SCOM&target=net_profit`
+
+## Output Contract (Example JSON Shape)
+All outputs should include timestamps and data lineage.
+
+```json
+{
+  "as_of": "2026-02-17T10:00:00Z",
+  "source": {
+    "fx": {"provider": "<name>", "last_updated": "..."},
+    "events": {"provider": "cbk_site", "last_updated": "..."}
+  },
+  "signals": {
+    "fx": {
+      "USDKES": {
+        "level": 165.20,
+        "vol_30d": 0.12,
+        "trend": "up"
+      }
+    }
+  },
+  "forecast": {
+    "fx": {
+      "USDKES": {
+        "horizon": "30d",
+        "expected_range": [160.0, 172.0],
+        "direction_prob": {"up": 0.62, "down": 0.38},
+        "method": "volatility_baseline"
+      }
+    }
+  }
+}
+```
+
+## Minimal Security (MVP)
+- API key via header (single shared key) OR basic auth
+- HTTPS when deployed
+- Store secrets in environment variables
+
+## Implementation Plan (2–4 Weeks)
+Week 1
+- Flask skeleton + SQLite schema + `/health`
+- FX daily ingestion (API or CSV) + storage
+
+Week 2
+- Policy event ingestion (manual input + store raw text + structured fields)
+- Signal calculations + `/signals`
+
+Week 3
+- Baseline forecasts + `/forecast` + backtest script
+- CSV upload for equities EOD (optional)
+
+Week 4
+- Half-year P&L: CSV ingestion + SQLite table, half-year feature aggregation, forecast endpoint + backtest metrics
+- Hardening: error handling, logging, reproducible configs, simple deployment notes
+
+## Definition of Done
+- Can ingest FX + at least one CBK decision event type
+- Can ingest half-year P&L results for at least one NSE company
+- Can return a stable JSON snapshot + signals + (a) FX forecast and (b) next half-year P&L forecast
+- Backtesting metrics included for forecast endpoints
+- Clear “source + as_of” metadata in every response

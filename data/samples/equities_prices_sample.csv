@@ -1,0 +1,4 @@
+ticker,date,close,volume,source
+SCOM,2025-12-30,14.80,3200000,manual
+SCOM,2025-12-31,15.10,4100000,manual
+KCB,2025-12-31,39.50,1200000,manual

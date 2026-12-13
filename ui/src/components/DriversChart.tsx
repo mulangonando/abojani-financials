@@ -1,0 +1,141 @@
+import {
+  Bar,
+  BarChart,
+  Cell,
+  LabelList,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import type { Driver, Factor } from "../types";
+import type { Palette } from "../theme";
+import { fmtNum, methodName } from "../format";
+import { Empty } from "./ui";
+
+// Methods that produce per-feature attribution (signed coefficients or gain
+// importances). Everything else is a sequence/benchmark model or, like TabPFN,
+// learns in context with no fitted weights to rank.
+const ATTRIBUTION_METHODS = ["ridge", "lightgbm", "ols", "elasticnet"];
+
+export function DriversChart({
+  drivers,
+  method,
+  selectedMethod,
+  factors,
+  palette,
+}: {
+  drivers: Driver[];
+  method: string;
+  selectedMethod: string;
+  factors: Factor[];
+  palette: Palette;
+}) {
+  if (!drivers.length) {
+    // TabPFN has no coefficients to rank — it learns in context. Show what it
+    // conditions on instead of an "no drivers" dead end.
+    if (selectedMethod === "tabpfn") {
+      return <TabPFNContext factors={factors} palette={palette} />;
+    }
+    // A regression model with no drivers means it fell back to the benchmark
+    // (not enough data to fit it for this ticker/target).
+    if (ATTRIBUTION_METHODS.includes(selectedMethod)) {
+      return (
+        <Empty
+          note={`This forecast fell back to the drift benchmark. There wasn't enough history to fit ${methodName(
+            selectedMethod,
+          )} for this company and target, so it has no drivers to show. The actual forecast shown is ${methodName(
+            method,
+          )}.`}
+        />
+      );
+    }
+    // Drift, Shared-regime, VARX, Repeat-last: no feature regression by design.
+    return (
+      <Empty
+        note={`${methodName(
+          selectedMethod,
+        )} has no per-feature attribution, it is a sequence/benchmark model, not a feature regression. Pick Ridge, LightGBM, OLS or ElasticNet to see drivers.`}
+      />
+    );
+  }
+
+  const signed = drivers.some((d) => d.value < 0);
+  // Largest magnitude on top.
+  const data = [...drivers].sort((a, b) => Math.abs(b.value) - Math.abs(a.value));
+  const color = (v: number) =>
+    signed ? (v >= 0 ? palette.series1 : palette.negative) : palette.series1;
+
+  return (
+    <ResponsiveContainer width="100%" height={Math.max(160, data.length * 44)}>
+      <BarChart data={data} layout="vertical" margin={{ top: 4, right: 56, bottom: 4, left: 8 }}>
+        <XAxis type="number" hide />
+        <YAxis
+          type="category"
+          dataKey="label"
+          width={150}
+          tick={{ fill: palette.textSecondary, fontSize: 12 }}
+          stroke={palette.axis}
+        />
+        <Tooltip
+          cursor={{ fill: "transparent" }}
+          contentStyle={{ background: palette.surface, border: `1px solid ${palette.grid}`, borderRadius: 8, color: palette.text }}
+          formatter={(v: number) => [fmtNum(v, 3), signed ? "Coefficient" : "Importance"]}
+        />
+        <Bar dataKey="value" radius={[0, 4, 4, 0]} barSize={16} isAnimationActive={false}>
+          {data.map((d, i) => (
+            <Cell key={i} fill={color(d.value)} />
+          ))}
+          <LabelList
+            dataKey="value"
+            position="right"
+            formatter={(v: number) => fmtNum(v, 2)}
+            style={{ fill: palette.textSecondary, fontSize: 11 }}
+          />
+        </Bar>
+      </BarChart>
+    </ResponsiveContainer>
+  );
+}
+
+function TabPFNContext({ factors, palette }: { factors: Factor[]; palette: Palette }) {
+  const shown = factors.filter((f) => f.value != null);
+  return (
+    <div>
+      <p className="empty-note" style={{ textAlign: "left", marginBottom: 12 }}>
+        TabPFN has no fitted coefficients to rank. It is a pretrained transformer
+        that works by in-context learning: at prediction time it reads the past
+        half-years as examples and infers the relationship on the spot, so there
+        are no per-feature weights. The inputs below are the context it reads as
+        indicators.
+      </p>
+      {shown.length === 0 ? (
+        <Empty note="No context features are available for this period." />
+      ) : (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          {shown.map((f) => (
+            <span
+              key={f.key}
+              style={{
+                display: "inline-flex",
+                alignItems: "baseline",
+                gap: 6,
+                padding: "4px 10px",
+                borderRadius: 999,
+                border: `1px solid ${palette.grid}`,
+                background: palette.surface,
+                fontSize: 12,
+              }}
+            >
+              <span style={{ color: palette.textSecondary }}>{f.label}</span>
+              <span style={{ color: palette.text, fontWeight: 600 }}>
+                {fmtNum(f.value, 2)}
+                {f.unit ? ` ${f.unit}` : ""}
+              </span>
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

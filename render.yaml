@@ -1,0 +1,43 @@
+# Render blueprint — https://render.com/docs/blueprint-spec
+# One combined web service: the Flask API also serves the built React SPA.
+# Deploy: push to GitHub, then in Render choose "New > Blueprint" and point it
+# at this repo. Set the `sync: false` secrets in the dashboard afterwards.
+
+services:
+  - type: web
+    name: abojani-insight
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    # TabPFN pulls in PyTorch; 2 GB RAM (standard) is the practical floor. Drop
+    # to "starter" only if you remove TabPFN (the engine falls back gracefully).
+    plan: standard
+    healthCheckPath: /health
+    autoDeploy: true
+
+    # Holds your TabPFN weights (~836 MB), uploaded once to this disk (git can't
+    # carry a file that large). Survives restarts/redeploys.
+    disk:
+      name: tabpfn-weights
+      mountPath: /var/tabpfn-weights
+      sizeGB: 2
+
+    envVars:
+      # API-key gate. Set the SAME value for both in the dashboard: the backend
+      # compares X-API-Key against ABOJANI_API_KEY, and VITE_API_KEY is baked
+      # into the SPA bundle at build time so the client sends it. (In a combined
+      # service the key is therefore visible in the browser bundle — it deters
+      # casual use but is not a true secret. Split the UI off if you need that.)
+      - key: ABOJANI_API_KEY
+        sync: false
+      - key: VITE_API_KEY
+        sync: false
+      # Same-origin API calls from the SPA (no dev proxy in production).
+      - key: VITE_API_BASE
+        value: ""
+      # Load TabPFN from the uploaded weights on the disk (no token, no network —
+      # exactly like local). Until the file is uploaded, TabPFN reports
+      # unavailable and the engine falls back to the other models. The filename
+      # must match what you upload (TabPFN parses its version from the name).
+      - key: ABOJANI_TABPFN_WEIGHTS
+        value: /var/tabpfn-weights/tabpfn-v3.5-20260909.safetensors
+

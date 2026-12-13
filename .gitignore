@@ -1,0 +1,20 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+.poetry/
+
+# Secrets — never commit (loaded via env vars / Render dashboard instead).
+credentials/
+
+# Large pretrained weights (~836 MB). Not pushable to GitHub; downloaded at
+# runtime to the Render disk instead. Keep local copies out of git.
+pretrained_weights/
+
+# Node build artifacts.
+ui/node_modules/
+ui/dist/
+
+# Ignore scratch databases, but DO ship the prebuilt serving DB.
+/data/*.db
+!/data/abojani.db

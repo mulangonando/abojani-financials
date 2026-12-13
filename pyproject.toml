@@ -1,0 +1,36 @@
+[tool.poetry]
+name = "abojani-insight"
+version = "0.1.0"
+description = "Abojani Insight JSON analysis engine MVP"
+authors = ["Abojani Insight"]
+readme = "README.md"
+packages = [{ include = "abojani_insight", from = "src" }]
+
+[tool.poetry.dependencies]
+python = ">=3.11,<4.0"
+flask = "^3.0.0"
+pandas = "^2.2.0"
+numpy = "^1.26.0"
+pydantic = "^2.6.0"
+python-dotenv = "^1.0.1"
+requests = "^2.31.0"
+lxml = "^5.1.0"
+openpyxl = "^3.1.0"
+scikit-learn = "^1.4.0"
+lightgbm = "^4.7.0"
+statsmodels = "^0.15.0"
+tabulate = "^0.10.0"
+tabpfn = "^10.3.0"
+flask-cors = "^6.0.5"
+gunicorn = "^23.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.0.0"
+ruff = "^0.3.0"
+
+[tool.ruff]
+line-length = 100
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

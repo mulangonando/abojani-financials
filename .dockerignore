@@ -1,0 +1,21 @@
+# Keep the Docker build context small and deterministic.
+.git
+.venv
+__pycache__/
+*.pyc
+
+# Node + build artifacts (the image builds the SPA itself).
+ui/node_modules
+ui/dist
+
+# Never ship secrets or the heavy ML weights into the image.
+.env
+credentials/
+pretrained_weights/
+
+# Raw source spreadsheets are only needed to (re)build the DB locally; the
+# image ships the prebuilt data/abojani.db instead.
+data/Financial_Modelling_Datasets/
+data/Financial_Modelling_Datasets-*.zip
+data/samples/
+**/.DS_Store

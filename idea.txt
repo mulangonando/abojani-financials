@@ -1,0 +1,145 @@
+# Project Name: Abojani Insight
+
+## 1. Executive Summary
+
+Abojani Insight is a sophisticated, AI-driven financial intelligence platform designed to provide predictive analysis and risk assessment for the Kenyan financial market. By aggregating and analyzing a vast array of global and local economic data, the system will offer actionable insights to financial institutions, investors, and policymakers. Its primary goal is to forecast market trends, predict corporate performance, and identify emerging investment opportunities by synthesizing data from government decisions, macroeconomic indicators, and real-time market data.
+
+## 2. Core Features
+
+### Data Aggregation Engine
+The platform will continuously collect data from a wide range of sources:
+
+- **Global Macroeconomic Data:**
+    - **Central Banks:** Monetary policy decisions, interest rate changes, and quantitative easing/tightening announcements from the US Federal Reserve, Bank of England, Bank of Japan, Bank of Canada, and the European Central Bank.
+    - **Governments:** Fiscal policy changes, trade agreements, and budget announcements from the USA, UK, Japan, Canada, Germany, and France.
+
+- **Local (Kenyan) Economic Data:**
+    - **Central Bank of Kenya (CBK):** Lending base rates, interest rate caps, monetary policy committee (MPC) meeting minutes, and currency interventions.
+    - **The National Treasury:** Budgetary allocations, debt issuance (T-bills/bonds), and fiscal reports.
+    - **Kenya National Bureau of Statistics (KNBS):** Inflation rates, GDP growth, and employment data.
+
+- **Real-Time Market Data:**
+    - **Nairobi Securities Exchange (NSE):** Live stock prices, trading volumes, and corporate announcements for all listed companies.
+    - **Foreign Exchange (FX) Market:** Real-time KES exchange rates against major currencies (USD, EUR, GBP, JPY).
+
+- **Company Financial Results (Fundamentals):**
+    - **Half-year and full-year statements:** Profit & Loss (income statement) results published by NSE-listed companies (e.g., revenue, operating profit, profit before tax, net profit, EPS where available).
+    - **Corporate actions/notes:** Dividends, rights issues, and material updates that can impact earnings.
+
+### AI & Predictive Analytics Core
+The heart of Abojani Insight is its predictive engine, which will use machine learning models to:
+
+- **Predict Corporate Performance:** Forecast quarterly financial results (revenue, profit/loss, EPS) for NSE-listed companies by analyzing historical performance, sector trends, and macroeconomic variables.
+- **Predict Half-Year Results (P&L):** Forecast the next half-year Profit & Loss outcomes for a selected NSE company using (a) previous half-year results and (b) the set of macro/policy/FX/market features observed during the current and prior half-years.
+- **Forecast Market Trends:** Identify the next significant trends in the financial sector, such as shifts in lending, consumer credit behavior, or sector-specific growth.
+- **Identify Investment Flows:** Predict which sectors of the Kenyan economy are likely to attract significant domestic and foreign investment.
+- **Stock Price Prediction:** Provide short-term and medium-term stock price forecasts based on a combination of fundamental and technical analysis, augmented with macroeconomic data.
+
+### AI Services (Modular Approach)
+To keep the system extensible, Abojani Insight is best treated as a set of small AI services that share the same data layer but solve different prediction tasks. Examples:
+
+- **Service A: Policy/Event Structuring**
+    - Turns CBK/Treasury communications into structured events (rate changes, guidance tone, effective dates).
+- **Service B: FX Risk + Trend Forecasting (KES pairs)**
+    - Produces volatility/trend signals and short-horizon forecasts.
+- **Service C: Company Half-Year P&L Forecasting (Earnings Engine)**
+    - For a selected company (e.g., Safaricom as a telecom), learns from historical half-year results.
+    - Each half-year period becomes a training example containing:
+        - the company’s previous half-year results (lags)
+        - aggregated features observed within that half-year window (policy decisions, FX behavior, market moves)
+    - Uses the current half-year-to-date features (before the announcement) + prior results to predict the next half-year outcome.
+- **Service D (Future): Equity Signals / Return Forecasting**
+    - Generates equity-level signals and return ranges (where data licensing allows).
+
+- **Service E (Bank-Focused): Loan Demand Surge Forecasting**
+    - Goal: forecast loan application volume (and/or disbursement volume) for the next 2–8 weeks.
+    - Drivers/signals the service can learn from (examples):
+        - **Rate cycle expectations:** anticipated CBK policy moves (cuts/hikes) and changes in base lending rates; “guidance tone” in MPC communications.
+        - **Funding and liquidity conditions:** T-bill/bond yields, government borrowing intensity, and broad liquidity proxies.
+        - **Inflation and cost-of-living pressure:** inflation prints, fuel price changes, food price volatility, utility tariff changes.
+        - **FX pass-through:** KES volatility/depreciation increasing working-capital borrowing (especially for importers/SMEs).
+        - **Fiscal calendar effects:** tax deadlines, budget announcements, government payments, subsidy changes.
+        - **Seasonality:** school fees terms, holidays, harvest cycles, and sector-specific cashflow patterns.
+        - **Uncertainty/regulation:** election cycles, major regulatory changes, and policy uncertainty.
+    - Output: probability of “high-demand weeks,” expected range of loan counts/volumes, and top drivers.
+
+## 3. Target Applications & Use Cases
+
+Abojani Insight is not a consumer mobile app but a powerful enterprise-grade application with several key uses:
+
+- **For Banks & Financial Institutions:**
+    - **Market Risk Advisory:** Offer data-driven advice on managing exposure to interest rate fluctuations, currency volatility, and market downturns.
+    - **Strategic Market Research:** Provide deep insights into new market opportunities, helping banks to innovate and develop new products.
+    - **Credit Risk Modeling:** Enhance credit scoring models by incorporating macroeconomic forecast data.
+    - **Loan Demand Forecasting:** Predict weeks/months when customers are likely to take a high number of loans (or higher disbursement volumes), driven by rate changes, seasonality, inflation/FX pressure, and fiscal events.
+
+- **For Investment Firms & Asset Managers:**
+    - **Algorithmic Trading Support:** Provide predictive signals that can be integrated into automated trading strategies.
+    - **Portfolio Management:** Advise on asset allocation by identifying undervalued stocks and promising economic sectors.
+
+- **For Government & Regulators:**
+    - **Economic Modeling:** Assist policymakers in understanding the potential impact of their decisions on the financial markets and the broader economy.
+
+## 4. Technology Stack (Proposed)
+
+- **Data Ingestion:** Python (using libraries like Scrapy, BeautifulSoup), APIs from financial data providers (e.g., Refinitiv, Bloomberg).
+- **Database:** A combination of SQL (for structured data) and NoSQL (for unstructured documents like policy reports).
+- **AI/ML:** Python with libraries such as TensorFlow, PyTorch, Scikit-learn, and Pandas for data manipulation.
+- **Service Interface:** A simple Flask API that exposes endpoints for ingest status, querying signals, and retrieving predictions as JSON.
+- **Clients (Out of Scope for this repo):** Dashboards, reports, and bank workflows live in separate client apps that integrate with this service.
+
+## 5. Key Considerations (Important for Real-World Adoption)
+
+### Data Licensing, Provenance, and Auditability
+- **Licensing/terms:** Many market/FX feeds and news sources require paid licenses or have strict terms; plan for compliant sourcing early.
+- **Provenance:** Store metadata for every datapoint (source, timestamp, retrieval method, revisions) to support audits and explain “where this number came from.”
+
+### Data Quality and Normalization
+- **Entity identifiers:** Use stable IDs for NSE companies and map ticker changes over time.
+- **Corporate actions:** Adjust historical prices/returns for dividends, splits/bonus issues, rights issues, and suspensions.
+- **Conflicting sources:** Define precedence rules and reconciliation when FX or macro values differ across providers.
+- **Missing data:** Imputation rules and “data freshness” flags so models and users can trust outputs.
+
+### Converting Policy Decisions into Structured Events
+- **Event extraction (NLP):** Convert CBK/Treasury/MPC documents and credible news into structured events (decision type, magnitude, effective date, forward guidance tone).
+- **Event taxonomy:** Examples include policy rate changes, reserve requirement changes, liquidity operations, rate caps/floors, FX interventions, debt issuance changes, and budget announcements.
+
+### Operational Cadence and SLAs
+- **Update frequency:** Clearly separate real-time (prices/FX), daily (market summaries), and periodic (macro + earnings) pipelines.
+- **Latency and reliability:** Define minimum uptime and acceptable data delays for enterprise users.
+
+### Outputs and Integrations (What Users Actually Get)
+- **JSON outputs:** The engine returns simple, structured JSON payloads (signals, forecasts, confidence ranges, drivers, and timestamps).
+- **Service API:** A small HTTP interface (Flask) so any client app (bank app, research tool, BI dashboard) can consume results.
+- **Downstream UI/reporting:** Dashboards, PDFs/Excel exports, alert routing, and committee packs are implemented by client applications.
+
+### Security and Access Control
+- **Keep it minimal (MVP):** No role model initially; focus on a functional service.
+- **Baseline protections:** Use HTTPS, protect API keys/secrets, and encrypt stored data where feasible.
+- **Enterprise hardening later:** Roles/SSO/audit logs can be added when integrating into regulated client environments.
+
+### Scope Boundaries
+- **Decision support, not certainty:** Present outputs as probabilistic forecasts and scenarios, not guarantees.
+- **Client-owned governance:** Human review/approval workflows (if needed) are implemented by the client app consuming this service.
+
+## 6. Evaluation & Governance
+
+### Backtesting and Benchmarks
+- **Baselines first:** Compare ML forecasts to simple baselines (e.g., “repeat last quarter,” moving averages, ARIMA) to ensure ML adds value.
+- **Metrics:** Use error metrics for numeric targets (e.g., RMSE/MAE/MAPE), direction accuracy for trend calls, and calibration for probabilities.
+- **Walk-forward validation:** Time-series appropriate evaluation (no data leakage).
+
+### Explainability and Model Risk Controls
+- **Driver attribution:** Show top contributing variables for a forecast and how sensitive the forecast is to each.
+- **Confidence bands:** Always provide uncertainty ranges and model confidence.
+- **Monitoring:** Detect drift, performance decay, and sudden regime changes (policy shocks, liquidity events).
+
+### Stress Testing and Scenarios
+- Provide “what-if” analysis (e.g., KES devalues by 5–10%, policy rate moves ±100–300 bps, inflation shock) and show impact on sectors and selected NSE names.
+
+## 7. Next Steps
+
+- **Phase 1: Data Aggregation.** Build and test the data pipelines for all identified sources.
+- **Phase 2: Model Development.** Start with a proof-of-concept model for predicting the quarterly results of a single, well-documented NSE company.
+- **Phase 3: Platform Build-out.** Develop the core application backend and a basic frontend for internal use.
+- **Phase 4: Pilot Program.** Partner with a local financial institution to test the platform and gather feedback.
