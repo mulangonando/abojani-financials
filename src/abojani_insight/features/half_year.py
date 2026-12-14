@@ -247,6 +247,37 @@ def feature_columns(matrix: pd.DataFrame) -> list[str]:
 
 _MATRIX_CACHE: dict = {"fingerprint": None, "matrix": None}
 
+# A prebuilt matrix (with the DB fingerprint it was built from) can be shipped in
+# the image so a small instance never rebuilds it from ~120k daily rows at
+# request time. Written by scripts/build_feature_cache.py; loaded when fresh.
+from pathlib import Path as _Path
+
+_MATRIX_PICKLE = _Path(__file__).resolve().parents[3] / "data" / "feature_matrix.pkl"
+
+
+def save_feature_matrix(path: "_Path | None" = None) -> _Path:
+    """Build the matrix from the DB and pickle it with its fingerprint."""
+    from abojani_insight.db import get_conn
+
+    dest = path or _MATRIX_PICKLE
+    with get_conn() as c:
+        payload = {"fingerprint": _db_fingerprint(c), "matrix": _load_with_conn(c)}
+    pd.to_pickle(payload, dest)
+    return dest
+
+
+def _load_prebuilt_if_fresh(fingerprint) -> pd.DataFrame | None:
+    """Return the shipped prebuilt matrix iff it matches the current DB."""
+    if not _MATRIX_PICKLE.exists():
+        return None
+    try:
+        payload = pd.read_pickle(_MATRIX_PICKLE)
+        if payload.get("fingerprint") == fingerprint:
+            return payload["matrix"]
+    except Exception:
+        return None
+    return None
+
 
 def _db_fingerprint(conn) -> tuple:
     """Cheap signature of the source tables — (row count, max date) per table.
@@ -294,7 +325,11 @@ def load_feature_matrix(conn=None) -> pd.DataFrame:
         cached = _MATRIX_CACHE["matrix"]
         if cached is not None and _MATRIX_CACHE["fingerprint"] == fingerprint:
             return cached.copy()
-        matrix = _load_with_conn(c)
+        # Prefer a shipped prebuilt matrix (no heavy build on small instances);
+        # fall back to building from the DB if it's missing or stale.
+        matrix = _load_prebuilt_if_fresh(fingerprint)
+        if matrix is None:
+            matrix = _load_with_conn(c)
         _MATRIX_CACHE["fingerprint"] = fingerprint
         _MATRIX_CACHE["matrix"] = matrix
         return matrix.copy()

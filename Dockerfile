@@ -41,8 +41,10 @@ COPY pyproject.toml poetry.lock README.md ./
 COPY src/ ./src/
 RUN poetry install --only main
 
-# The prebuilt read-only SQLite database and the compiled SPA.
+# The prebuilt read-only SQLite database, the prebuilt feature matrix (so the
+# app never rebuilds it from ~120k daily rows at request time), and the SPA.
 COPY data/abojani.db ./data/abojani.db
+COPY data/feature_matrix.pkl ./data/feature_matrix.pkl
 COPY --from=ui /ui/dist ./ui/dist
 
 EXPOSE 8000

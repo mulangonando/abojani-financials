@@ -61,6 +61,12 @@ def main() -> None:
         )
     print(f"  TOTAL H2 rows loaded: {sum(r.h2_loaded for r in fy_results)}")
 
+    # Refresh the prebuilt feature matrix so the shipped pickle matches the DB.
+    from abojani_insight.features.half_year import save_feature_matrix
+
+    dest = save_feature_matrix()
+    print(f"\nPrebuilt feature matrix refreshed -> {dest}")
+
 
 if __name__ == "__main__":
     main()
