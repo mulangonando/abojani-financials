@@ -9,6 +9,7 @@ descriptors with per-file error isolation, print a summary. Re-runnable
 
 from abojani_insight.db import init_db
 from abojani_insight.ingest.statements import STATEMENTS, load_all
+from abojani_insight.ingest.full_year import load_all_full_year
 from abojani_insight.reference.master_data import seed_reference_data
 
 
@@ -47,6 +48,18 @@ def main() -> None:
         for r in failed:
             for e in r.errors:
                 print(f"  {r.path} [{r.ticker}]: {e}")
+
+    # Derive true H2 halves from the Full-Year workbooks (H2 = Full-Year - H1).
+    fy_results = load_all_full_year()
+    print("\nFull-Year -> derived H2 (= Full-Year - H1):")
+    fyw = max(len(r.ticker) for r in fy_results)
+    for r in fy_results:
+        err = f"  {r.errors[0]}" if r.errors else ""
+        print(
+            f"  {r.ticker.ljust(fyw)}  fy_years={r.fy_years:>2}  "
+            f"h2_loaded={r.h2_loaded:>2}  neg_dropped={r.skipped_negative}{err}"
+        )
+    print(f"  TOTAL H2 rows loaded: {sum(r.h2_loaded for r in fy_results)}")
 
 
 if __name__ == "__main__":

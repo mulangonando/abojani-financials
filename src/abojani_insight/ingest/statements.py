@@ -34,6 +34,7 @@ DATA_ROOT = Path("data/Financial_Modelling_Datasets/Half Year Results_NSE Listed
 _EXCLUDE = ("%", "change", "growth")
 
 _NET_PROFIT_PREFIX = "profit after tax"
+_NET_PROFIT_FALLBACKS = ("profit for the year", "profit for the period")
 _PBT_PREFIX = "profit before tax"
 _REVENUE_CANDIDATES = ("total operating income", "net revenue", "net sales", "total revenue")
 
@@ -130,6 +131,13 @@ def _find_field_row(labels: list[str], field_name: str) -> int | None:
     if field_name == "net_profit":
         for i, n in enumerate(norms):
             if n.startswith(_NET_PROFIT_PREFIX) and not any(tok in n for tok in _EXCLUDE):
+                return i
+        # Fallback for issuers that report the bottom line as "Profit for the
+        # year/period" rather than "Profit after tax" (e.g. EABL's statements).
+        for i, n in enumerate(norms):
+            if any(n.startswith(p) for p in _NET_PROFIT_FALLBACKS) and not any(
+                tok in n for tok in _EXCLUDE
+            ):
                 return i
         return None
     if field_name == "profit_before_tax":
