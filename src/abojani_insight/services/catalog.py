@@ -43,6 +43,34 @@ def supported_targets() -> list[str]:
     return list(SUPPORTED_TARGETS)
 
 
+def modelable_targets_by_ticker() -> dict[str, list[str]]:
+    """Per ticker, the targets a regression model can actually fit.
+
+    A model anchors its growth forecast on the latest period's current level, so
+    a target is modelable only when that inference-row value is present. (SCOM,
+    for example, has no recent net_profit, so only profit_before_tax is listed.)
+    Drift still works for the others — this just tells the UI which target to
+    open on so the deep-dive isn't a drift fallback by default.
+    """
+    import pandas as pd
+
+    from abojani_insight.features.half_year import load_feature_matrix
+
+    matrix = load_feature_matrix()
+    if "is_inference" not in matrix.columns:
+        return {}
+    inf = matrix[matrix["is_inference"].fillna(False).astype(bool)]
+    out: dict[str, list[str]] = {}
+    for _, row in inf.iterrows():
+        tgts = [
+            t
+            for t in SUPPORTED_TARGETS
+            if f"cur_{t}" in row and pd.notna(row[f"cur_{t}"])
+        ]
+        out[str(row["ticker"])] = tgts or list(SUPPORTED_TARGETS)
+    return out
+
+
 def available_methods() -> list[str]:
     """Forecast methods usable in this environment (filtered by installed deps).
 

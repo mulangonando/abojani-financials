@@ -9,6 +9,10 @@ export interface Catalog {
   tickers: CatalogTicker[];
   targets: string[];
   methods: string[];
+  // Per ticker, the targets a regression model can fit (e.g. SCOM lacks recent
+  // net_profit, so only profit_before_tax). Used to open the deep-dive on a
+  // target that isn't a drift fallback.
+  ticker_targets?: Record<string, string[]>;
 }
 
 export interface Driver {

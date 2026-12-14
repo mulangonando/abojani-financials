@@ -32,6 +32,7 @@ from abojani_insight.services.forecast import (
 from abojani_insight.services.catalog import (
     available_methods,
     forecastable_tickers,
+    modelable_targets_by_ticker,
     supported_targets,
 )
 from abojani_insight.services.context import current_half_summary, forecast_factors
@@ -378,6 +379,7 @@ def create_app() -> Flask:
                 "tickers": forecastable_tickers(),
                 "targets": supported_targets(),
                 "methods": available_methods(),
+                "ticker_targets": modelable_targets_by_ticker(),
             }
         )
 
