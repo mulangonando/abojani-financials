@@ -10,45 +10,59 @@ from the [`Dockerfile`](./Dockerfile) and is wired by [`render.yaml`](./render.y
 |---|---|
 | API + SPA | Built by the Dockerfile (Python deps + `npm run build`). |
 | Data (`data/abojani.db`, ~14 MB) | Committed to the repo; shipped read-only in the image. |
-| TabPFN weights (~836 MB) | **Not** in git. Uploaded once to a Render disk (see below). |
+| TabPFN weights (~836 MB) | Tracked via **Git LFS** on `main`; seeded once onto a Render disk, then served from the disk so later deploys don't re-fetch them. |
 | Secrets (API key) | Render dashboard env vars — never committed. |
+
+## Branch strategy (so weights transfer only once)
+
+| Branch | Role |
+|---|---|
+| `main` | Archive — keeps **everything**, including the weights (Git LFS). Not deployed. |
+| `deploy` | What Render tracks. Starts as a copy of `main` (weights present) for the first deploy, then has the weights removed so every later build pulls no LFS object. |
+
+The persistent disk belongs to the **service**, not the branch, so the weights
+survive once seeded. A fresh clone of `main` still has the weights.
 
 ## One-time setup
 
-1. **Push the repo** to GitHub (`main`).
-2. In Render: **New → Blueprint**, select this repo. Render reads `render.yaml`
-   and creates the `abojani-insight` web service (Docker, Standard plan, with a
-   2 GB disk mounted at `/var/tabpfn-weights`).
+1. **Push `main`** (with the LFS weights) and create the `deploy` branch from it:
+   ```bash
+   git push -u origin main
+   git switch -c deploy && git push -u origin deploy && git switch main
+   ```
+2. In Render: **New → Blueprint**, and point it at the **`deploy`** branch. Render
+   reads `render.yaml` and creates the `abojani-insight` service (Docker, Standard
+   plan, 2 GB disk at `/var/tabpfn-weights`), fetching the LFS weights for this
+   first build only.
 3. Set the dashboard env vars marked `sync: false`:
    - `ABOJANI_API_KEY` — a strong key (the backend requires it on API calls).
    - `VITE_API_KEY` — **the same value** (baked into the SPA so the browser sends it).
-4. **Deploy.** First build is slow (PyTorch). Once live, open the service URL —
-   everything works except TabPFN, which reports unavailable until its weights
-   are on the disk (every other model works; the engine falls back).
+4. **Deploy #1.** On boot the container copies the weights onto the disk (look for
+   `seeded TabPFN weights` in the logs). TabPFN now runs offline from the disk.
 
-### Upload the TabPFN weights (once)
+### Slim the `deploy` branch (after deploy #1 succeeds)
 
-The 836 MB weights can't ride in git, so copy your local file onto the disk once.
-With the service running, open its **Shell** in the Render dashboard (or use SSH),
-then from your machine `scp`/`rsync` the file to the mount — it must keep the
-exact filename `ABOJANI_TABPFN_WEIGHTS` points at:
+Remove the weights from `deploy` only — `main` keeps them. The `.gitkeep` keeps
+the folder so the Docker `COPY` still works:
 
 ```bash
-# from the repo root on your machine (Render SSH must be enabled on the service)
-rsync -avz --progress \
-  pretrained_weights/TabPFN/tabpfn-v3.5-20260909.safetensors \
-  <srv>@ssh.<region>.render.com:/var/tabpfn-weights/
+git switch deploy
+git rm --cached pretrained_weights/TabPFN/tabpfn-v3.5-20260909.safetensors
+git commit -m "Slim deploy branch: weights now served from the Render disk"
+git push
+git switch main
 ```
 
-After the file lands, restart the service. TabPFN now loads from the disk with
-**no token and no network** — exactly as it runs locally.
+From here, every `deploy` build pulls **no** LFS object (fast, no bandwidth), and
+the app keeps loading the weights from the disk. Redeploy only pulls weights
+again if you ever recreate the disk.
 
 ## Notes & tradeoffs
 
 - **Memory:** TabPFN needs PyTorch, so the Standard plan (2 GB) is the floor. If
-  you don't need TabPFN in the cloud, remove `tabpfn` from `pyproject.toml`,
-  drop the disk + `ABOJANI_TABPFN_WEIGHTS`, and you can run on the cheap Starter
-  plan — every other model (drift, ridge, lightgbm, ols, varx, srmr) still works.
+  you later drop TabPFN, remove `tabpfn` from `pyproject.toml`, delete the
+  `COPY pretrained_weights/` line from the Dockerfile, and you can run on the
+  cheap Starter plan — every other model still works.
 - **The API key is visible in the browser bundle** in this combined setup. It
   deters casual use; it is not a true secret. For real protection, split the UI
   into a separate private static site.

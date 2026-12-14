@@ -8,10 +8,11 @@ __pycache__/
 ui/node_modules
 ui/dist
 
-# Never ship secrets or the heavy ML weights into the image.
+# Never ship secrets into the image.
 .env
 credentials/
-pretrained_weights/
+# NOTE: pretrained_weights/ IS included — the TabPFN weights (via Git LFS) are
+# baked into the image so TabPFN runs offline on Render.
 
 # Raw source spreadsheets are only needed to (re)build the DB locally; the
 # image ships the prebuilt data/abojani.db instead.

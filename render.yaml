@@ -14,8 +14,10 @@ services:
     healthCheckPath: /health
     autoDeploy: true
 
-    # Holds your TabPFN weights (~836 MB), uploaded once to this disk (git can't
-    # carry a file that large). Survives restarts/redeploys.
+    # Persists the TabPFN weights across deploys. Seeded once (on the first
+    # deploy from a branch that still carries the weights); afterwards the
+    # `deploy` branch drops the weights, so later builds pull no LFS object and
+    # the app just reads the already-seeded copy from this disk.
     disk:
       name: tabpfn-weights
       mountPath: /var/tabpfn-weights
@@ -34,10 +36,12 @@ services:
       # Same-origin API calls from the SPA (no dev proxy in production).
       - key: VITE_API_BASE
         value: ""
-      # Load TabPFN from the uploaded weights on the disk (no token, no network —
-      # exactly like local). Until the file is uploaded, TabPFN reports
-      # unavailable and the engine falls back to the other models. The filename
-      # must match what you upload (TabPFN parses its version from the name).
+      # The app loads TabPFN from this path on the disk. The container's
+      # entrypoint seeds it from the baked-in weights on first boot (when the
+      # branch still carries them); on the slimmed `deploy` branch the file is
+      # already there, so nothing is copied and no weights ride in the image.
       - key: ABOJANI_TABPFN_WEIGHTS
         value: /var/tabpfn-weights/tabpfn-v3.5-20260909.safetensors
+
+
 

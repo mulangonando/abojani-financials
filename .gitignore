@@ -7,9 +7,14 @@ __pycache__/
 # Secrets — never commit (loaded via env vars / Render dashboard instead).
 credentials/
 
-# Large pretrained weights (~836 MB). Not pushable to GitHub; downloaded at
-# runtime to the Render disk instead. Keep local copies out of git.
-pretrained_weights/
+# Large pretrained weights (~836 MB) are tracked via Git LFS (see
+# .gitattributes), not stored inline. Ignore everything else under the dir,
+# but keep the TabPFN folder itself (via .gitkeep) so it survives on the
+# slimmed `deploy` branch where the weights file is removed.
+pretrained_weights/*
+!pretrained_weights/TabPFN/
+pretrained_weights/TabPFN/*
+!pretrained_weights/TabPFN/.gitkeep
 
 # Node build artifacts.
 ui/node_modules/
