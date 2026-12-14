@@ -37,16 +37,15 @@ export function DriversChart({
     if (selectedMethod === "tabpfn") {
       return <TabPFNContext factors={factors} palette={palette} />;
     }
-    // A regression model with no drivers means it fell back to the benchmark
-    // (not enough data to fit it for this ticker/target).
+    // A regression model with no drivers means it couldn't be fit for this
+    // (ticker, target) — most often the latest reported half-year is missing a
+    // value for the selected target — so it fell back to the benchmark.
     if (ATTRIBUTION_METHODS.includes(selectedMethod)) {
       return (
         <Empty
-          note={`This forecast fell back to the drift benchmark. There wasn't enough history to fit ${methodName(
-            selectedMethod,
-          )} for this company and target, so it has no drivers to show. The actual forecast shown is ${methodName(
+          note={`No ${methodName(selectedMethod)} drivers to show: the model couldn't be fit for this company and target — usually because the latest reported half-year has no value for the selected target — so the forecast fell back to the ${methodName(
             method,
-          )}.`}
+          )} benchmark. Switching the target (top-right) often resolves it.`}
         />
       );
     }
