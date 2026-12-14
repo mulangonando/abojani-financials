@@ -7,10 +7,10 @@ __pycache__/
 # Secrets — never commit (loaded via env vars / Render dashboard instead).
 credentials/
 
-# Large pretrained weights (~836 MB) are tracked via Git LFS (see
-# .gitattributes), not stored inline. Ignore everything else under the dir,
-# but keep the TabPFN folder itself (via .gitkeep) so it survives on the
-# slimmed `deploy` branch where the weights file is removed.
+# Large pretrained weights (~836 MB) are NOT stored in git — they're uploaded
+# once to the Render disk (see DEPLOY.md) and loaded from there. Keep the TabPFN
+# folder itself (via .gitkeep) so the Docker COPY succeeds with no weights in the
+# build context.
 pretrained_weights/*
 !pretrained_weights/TabPFN/
 pretrained_weights/TabPFN/*
