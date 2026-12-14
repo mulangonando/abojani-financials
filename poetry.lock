@@ -638,7 +638,7 @@ version = "1.2.2"
 description = "An implementation of Wilkinson formulas."
 optional = false
 python-versions = ">=3.9"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "formulaic-1.2.2-py3-none-any.whl", hash = "sha256:0f84ff49e3fc9dc0e68ab08a0a9427874021aa6c558e66b44dc634a35739b09b"},
@@ -746,7 +746,7 @@ description = "Fast transfer of large files with the Hugging Face Hub."
 optional = false
 python-versions = ">=3.8"
 groups = ["heavy"]
-markers = "platform_machine == \"AMD64\" or platform_machine == \"x86_64\" or platform_machine == \"amd64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\""
+markers = "python_version == \"3.11\" and sys_platform == \"win32\" and (platform_machine == \"AMD64\" or platform_machine == \"x86_64\" or platform_machine == \"amd64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") or platform_machine == \"amd64\" or platform_machine == \"AMD64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "hf_xet-1.8.2-cp314-cp314t-macosx_10_12_x86_64.whl", hash = "sha256:6c21cb1d65d8c00460641139ed2ede11f2730ff4f58a79d597d04284eb71e239"},
     {file = "hf_xet-1.8.2-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:a4dd2959e8a33dc5a32222ce6977aa85b57a7b667ca1e627d2f35ffd37c1b892"},
@@ -891,7 +891,7 @@ version = "2.0.1"
 description = "`interface_meta` provides a convenient way to expose an extensible API with enforced method signatures and consistent documentation."
 optional = false
 python-versions = ">=3.10"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "interface_meta-2.0.1-py3-none-any.whl", hash = "sha256:f38016bef9a4429b6d0792d809be7b65e9781820c674bf7f463999086b6e6323"},
@@ -1108,7 +1108,7 @@ version = "4.7.0"
 description = "LightGBM Python-package"
 optional = false
 python-versions = ">=3.10"
-groups = ["main", "heavy"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "lightgbm-4.7.0-py3-none-macosx_10_15_x86_64.whl", hash = "sha256:dfc1cfe8e760387be1e7ba7a214688be21fdff96e4ed9749188f83e1877c2477"},
@@ -2184,7 +2184,7 @@ version = "1.0.3"
 description = "A Python package for describing statistical models and for building design matrices."
 optional = false
 python-versions = ">=3.6"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "patsy-1.0.3-py2.py3-none-any.whl", hash = "sha256:d3dbebe8fd5f46e29912d030b63c6268647b59bf788a99e2af28a30234cf357c"},
@@ -3102,7 +3102,7 @@ version = "0.15.0"
 description = "Statistical computations and models for Python"
 optional = false
 python-versions = ">=3.10"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "statsmodels-0.15.0-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:7b5561f454d6b629bb45cb505df6fdb498f960d0de111bd81f215fa47b15a72d"},
@@ -3467,7 +3467,7 @@ version = "2.5.2"
 description = "Module for decorators, wrappers and monkey patching."
 optional = false
 python-versions = ">=3.9"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "wrapt-2.5.2-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:9c0e0342eba94829491985516e951d1b6a2de402ae4a44d1ea0debbd929cb7a9"},
@@ -3579,4 +3579,4 @@ dev = ["pytest", "setuptools"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11,<4.0"
-content-hash = "4e19513787bfd07eaa54aab55c465abd775041233fa8f41504616bf6e7ecfaff"
+content-hash = "f683f78ee8d56bee5d7c6da95180e72b29002e68d47b38d5225299eb05bfcb76"

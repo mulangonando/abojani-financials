@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../api";
 import { useAsync } from "../hooks";
 import type { Palette } from "../theme";
@@ -10,7 +10,8 @@ import { BacktestTrackRecord } from "../components/BacktestTrackRecord";
 import { ModelComparisonTable } from "../components/ModelComparisonTable";
 import { FactorsPanel } from "../components/FactorsPanel";
 
-// Methods offered in the deep-dive selector (ridge first — it carries drivers).
+// Preferred display order; the dropdown only shows the ones the backend reports
+// as installed (a slim deploy omits lightgbm/tabpfn/srmr/varx).
 const SELECTABLE = ["ridge", "lightgbm", "tabpfn", "ols", "elasticnet", "drift", "srmr", "varx", "repeat_last"];
 
 export function Ticker({
@@ -26,11 +27,26 @@ export function Ticker({
 }) {
   const [method, setMethod] = useState("ridge");
 
-  // Static per (ticker, target): history, model comparison, factors.
+  // Static per (ticker, target): history, model comparison, factors, catalog.
   const base = useAsync(
-    () => Promise.all([api.history(ticker, target), api.compare(ticker, target), api.factors(ticker, target)]),
+    () => Promise.all([
+      api.history(ticker, target),
+      api.compare(ticker, target),
+      api.factors(ticker, target),
+      api.catalog(),
+    ]),
     [ticker, target],
   );
+
+  // Offer only installed methods; fall back the selection if it's unavailable.
+  const installed = base.data?.[3].methods;
+  const options = installed ? SELECTABLE.filter((m) => installed.includes(m)) : SELECTABLE;
+  useEffect(() => {
+    if (installed && !installed.includes(method)) {
+      setMethod(options[0] ?? "drift");
+    }
+  }, [installed]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Per method: the headline forecast and its backtest track record.
   const per = useAsync(
     () => Promise.all([
@@ -51,7 +67,7 @@ export function Ticker({
         <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 8 }}>
           <span className="caption" style={{ margin: 0 }}>Model</span>
           <select value={method} onChange={(e) => setMethod(e.target.value)}>
-            {SELECTABLE.map((m) => (
+            {options.map((m) => (
               <option key={m} value={m}>{methodName(m)}</option>
             ))}
           </select>

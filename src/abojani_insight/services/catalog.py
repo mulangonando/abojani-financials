@@ -10,8 +10,10 @@ from abojani_insight.db import get_conn
 from abojani_insight.reference.master_data import ENTITIES
 from abojani_insight.services.models import SUPPORTED_TARGETS, available_models
 
-# Non-registry forecasters that always exist (no optional deps).
-_STRUCTURAL_METHODS = ("drift", "repeat_last", "srmr", "varx")
+# Forecasters that need no optional deps (pure pandas over the P&L history).
+_ALWAYS_METHODS = ("drift", "repeat_last")
+# VARX/SRMR need statsmodels — only offered when it's installed (see below).
+_STATSMODELS_METHODS = ("srmr", "varx")
 
 _ENTITY_BY_TICKER = {e.ticker: e for e in ENTITIES}
 
@@ -42,5 +44,16 @@ def supported_targets() -> list[str]:
 
 
 def available_methods() -> list[str]:
-    """Forecast methods usable in this environment (registry filtered by deps)."""
-    return list(_STRUCTURAL_METHODS) + available_models()
+    """Forecast methods usable in this environment (filtered by installed deps).
+
+    drift/repeat_last always work; VARX/SRMR need statsmodels; the registry
+    models (ridge/ols/elasticnet/lightgbm/tabpfn) are probed by available_models.
+    """
+    methods = list(_ALWAYS_METHODS)
+    try:
+        import statsmodels  # noqa: F401
+
+        methods += list(_STATSMODELS_METHODS)
+    except Exception:
+        pass
+    return methods + available_models()

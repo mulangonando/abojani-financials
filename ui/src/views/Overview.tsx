@@ -16,7 +16,10 @@ async function loadOverview(target: string): Promise<OverviewRow[]> {
   return Promise.all(
     cat.tickers.map(async (t) => {
       const [fc, hist] = await Promise.all([
-        api.forecast(t.ticker, target, "auto").catch(() => null),
+        // Drift is the instant benchmark (no model fitting / walk-forward), so
+        // the overview grid stays cheap even on a small free-tier instance.
+        // Open a company to run the heavier per-model forecasts + backtests.
+        api.forecast(t.ticker, target, "drift").catch(() => null),
         api.history(t.ticker, target).catch(() => ({ history: [] as { value: number }[] })),
       ]);
       const h = hist.history;
@@ -41,7 +44,7 @@ export function Overview({
 
   return (
     <div className="grid overview-layout">
-      <Card title="Forecast overview" caption={`Next half-year ${target.replace("_", " ")} per company (auto-selected model)`}>
+      <Card title="Forecast overview" caption={`Next half-year ${target.replace("_", " ")} per company (drift benchmark)`}>
         {loading && <Loading what="forecasts" />}
         {error && <ErrorState error={error} />}
         {data && (

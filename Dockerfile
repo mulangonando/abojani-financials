@@ -47,8 +47,8 @@ COPY --from=ui /ui/dist ./ui/dist
 
 EXPOSE 8000
 
-# One worker keeps memory bounded for the free 512 MB instance; threads cover
-# concurrent requests, and the timeout covers the walk-forward backtests.
-# (TabPFN is excluded from this image — see pyproject `heavy` group — so there's
-# no torch/weights to load; the engine simply omits it and uses the rest.)
-CMD exec gunicorn --bind "0.0.0.0:${PORT:-8000}" --workers 1 --threads 4 --timeout 180 "abojani_insight.app:create_app()"
+# One worker + 2 threads keeps peak memory bounded on the free 512 MB instance
+# (each in-flight request can build the ~150 MB feature matrix). Timeout covers
+# the walk-forward backtests. TabPFN/statsmodels/lightgbm are excluded from this
+# image (pyproject `heavy` group) so the engine omits them and uses the rest.
+CMD exec gunicorn --bind "0.0.0.0:${PORT:-8000}" --workers 1 --threads 2 --timeout 180 "abojani_insight.app:create_app()"

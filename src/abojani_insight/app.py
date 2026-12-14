@@ -330,7 +330,9 @@ def create_app() -> Flask:
         target = request.args.get("target", "net_profit")
         if not ticker:
             return jsonify({"error": "ticker is required"}), 400
-        methods = ["drift", "repeat_last", "ols", "ridge", "lightgbm", "tabpfn", "srmr", "varx"]
+        # Only the methods actually installed in this environment (so a slim
+        # deploy without statsmodels/lightgbm/tabpfn doesn't attempt them).
+        methods = available_methods()
         out: dict[str, Any] = {}
         for m in methods:
             try:
