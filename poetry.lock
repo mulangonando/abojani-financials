@@ -6,7 +6,7 @@ version = "0.0.7"
 description = "Document parameters, class attributes, return types, and variables inline, with Annotated."
 optional = false
 python-versions = ">=3.11"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "annotated_doc-0.0.7-py3-none-any.whl", hash = "sha256:6bc31bbbec6dfaaedc1676dbc11dbda96fe22a2b5c400e9ebad113fec44a9dc6"},
@@ -19,7 +19,7 @@ version = "0.7.0"
 description = "Reusable constraint types to use with typing.Annotated"
 optional = false
 python-versions = ">=3.8"
-groups = ["main"]
+groups = ["main", "heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "annotated_types-0.7.0-py3-none-any.whl", hash = "sha256:1f02e8b43a8fbbc3f3e0d4f0f4bfc8131bcb4eebe8849b8e5c773f3a1c582a53"},
@@ -32,7 +32,7 @@ version = "4.14.2"
 description = "High-level concurrency and networking framework on top of asyncio or Trio"
 optional = false
 python-versions = ">=3.10"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "anyio-4.14.2-py3-none-any.whl", hash = "sha256:9f505dda5ac9f0c8309b5e8bd445a8c2bf7246f3ce950121e45ea15bc41d1494"},
@@ -65,7 +65,7 @@ version = "2026.1.4"
 description = "Python package for providing Mozilla's CA Bundle."
 optional = false
 python-versions = ">=3.7"
-groups = ["main"]
+groups = ["main", "heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "certifi-2026.1.4-py3-none-any.whl", hash = "sha256:9943707519e4add1115f44c2bc244f782c0249876bf51b6599fee1ffbedd685c"},
@@ -78,7 +78,7 @@ version = "3.4.4"
 description = "The Real First Universal Charset Detector. Open, modern and actively maintained alternative to Chardet."
 optional = false
 python-versions = ">=3.7"
-groups = ["main"]
+groups = ["main", "heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "charset_normalizer-3.4.4-cp310-cp310-macosx_10_9_universal2.whl", hash = "sha256:e824f1492727fa856dd6eda4f7cee25f8518a12f3c4a56a74e8095695089cf6d"},
@@ -218,7 +218,7 @@ version = "3.1.3"
 description = "Pickler class to extend the standard pickle.Pickler functionality"
 optional = false
 python-versions = ">=3.8"
-groups = ["main"]
+groups = ["main", "heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "cloudpickle-3.1.3-py3-none-any.whl", hash = "sha256:1654f4f18e416447210a63c5c25a135d65a292156aa5fa519dfa4baf7726dddb"},
@@ -231,12 +231,12 @@ version = "0.4.6"
 description = "Cross-platform colored terminal text."
 optional = false
 python-versions = "!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*,!=3.6.*,>=2.7"
-groups = ["main", "dev"]
+groups = ["main", "dev", "heavy"]
 files = [
     {file = "colorama-0.4.6-py2.py3-none-any.whl", hash = "sha256:4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6"},
     {file = "colorama-0.4.6.tar.gz", hash = "sha256:08695f5cb7ed6e0531a20572697297273c47b8cae5a63ffc6d6ed5c201be6e44"},
 ]
-markers = {main = "platform_system == \"Windows\" and (sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\")", dev = "sys_platform == \"win32\""}
+markers = {main = "platform_system == \"Windows\" and (sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\")", dev = "sys_platform == \"win32\"", heavy = "platform_system == \"Windows\" and (sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\")"}
 
 [[package]]
 name = "contourpy"
@@ -244,7 +244,7 @@ version = "1.3.3"
 description = "Python library for calculating contours of 2D quadrilateral grids"
 optional = false
 python-versions = ">=3.11"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "contourpy-1.3.3-cp311-cp311-macosx_10_9_x86_64.whl", hash = "sha256:709a48ef9a690e1343202916450bc48b9e51c049b089c7f79a267b46cffcdaa1"},
@@ -337,7 +337,7 @@ version = "13.5.1"
 description = "Python bindings for CUDA"
 optional = false
 python-versions = ">=3.11"
-groups = ["main"]
+groups = ["heavy"]
 markers = "platform_system == \"Linux\" and (sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\") and python_version < \"3.15\""
 files = [
     {file = "cuda_bindings-13.5.1-cp311-cp311-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:4b9d751665e4b9ab5e3a37b6499b8e0114d238456b0d111f71074b84541f468d"},
@@ -382,7 +382,7 @@ version = "1.9.1"
 description = "Pathfinder for CUDA components"
 optional = false
 python-versions = ">=3.11"
-groups = ["main"]
+groups = ["heavy"]
 markers = "platform_system == \"Linux\" and (sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\") and python_version < \"3.15\""
 files = [
     {file = "cuda_pathfinder-1.9.1-py3-none-any.whl", hash = "sha256:b743c132f90ad2d1e71d43fd28f31ebcde518f943e50fd44aca62b2a80d5230d"},
@@ -394,7 +394,7 @@ version = "13.2.2"
 description = "CUDA Toolkit meta-package"
 optional = false
 python-versions = "*"
-groups = ["main"]
+groups = ["heavy"]
 markers = "platform_system == \"Linux\" and (sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\")"
 files = [
     {file = "cuda_toolkit-13.2.2-py2.py3-none-any.whl", hash = "sha256:d12edc1aad1356236a2ee10c0d794b1aff5d3e79bfeca54867c3bb8e5afd87b0"},
@@ -450,7 +450,7 @@ version = "0.12.1"
 description = "Composable style cycles"
 optional = false
 python-versions = ">=3.8"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "cycler-0.12.1-py3-none-any.whl", hash = "sha256:85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30"},
@@ -467,7 +467,7 @@ version = "0.8.2"
 description = "A new flavour of deep learning operations"
 optional = false
 python-versions = ">=3.9"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "einops-0.8.2-py3-none-any.whl", hash = "sha256:54058201ac7087911181bfec4af6091bb59380360f069276601256a76af08193"},
@@ -493,7 +493,7 @@ version = "4.5.1"
 description = "A platform independent file lock."
 optional = false
 python-versions = ">=3.11"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "filelock-4.5.1-py3-none-any.whl", hash = "sha256:45cc800b5371a30a688357e39462584ea36dfacc1409aa6e9fc384de395922aa"},
@@ -548,7 +548,7 @@ version = "4.69.1"
 description = "Tools to manipulate font files"
 optional = false
 python-versions = ">=3.11"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "fonttools-4.69.1-cp311-cp311-macosx_10_9_universal2.whl", hash = "sha256:1b7a214d39cd38e9904c4302ef3f3987c72c1a36577d91c04efa718cb61252b2"},
@@ -668,7 +668,7 @@ version = "2026.9.0"
 description = "File-system specification"
 optional = false
 python-versions = ">=3.10"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "fsspec-2026.9.0-py3-none-any.whl", hash = "sha256:8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f"},
@@ -732,7 +732,7 @@ version = "0.16.0"
 description = "A pure-Python, bring-your-own-I/O implementation of HTTP/1.1"
 optional = false
 python-versions = ">=3.8"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "h11-0.16.0-py3-none-any.whl", hash = "sha256:63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86"},
@@ -745,8 +745,8 @@ version = "1.8.2"
 description = "Fast transfer of large files with the Hugging Face Hub."
 optional = false
 python-versions = ">=3.8"
-groups = ["main"]
-markers = "python_version == \"3.11\" and (platform_machine == \"amd64\" or platform_machine == \"AMD64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\") or platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"amd64\" or platform_machine == \"AMD64\" or platform_machine == \"arm64\""
+groups = ["heavy"]
+markers = "platform_machine == \"AMD64\" or platform_machine == \"x86_64\" or platform_machine == \"amd64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\""
 files = [
     {file = "hf_xet-1.8.2-cp314-cp314t-macosx_10_12_x86_64.whl", hash = "sha256:6c21cb1d65d8c00460641139ed2ede11f2730ff4f58a79d597d04284eb71e239"},
     {file = "hf_xet-1.8.2-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:a4dd2959e8a33dc5a32222ce6977aa85b57a7b667ca1e627d2f35ffd37c1b892"},
@@ -776,7 +776,7 @@ version = "1.0.9"
 description = "A minimal low-level HTTP client."
 optional = false
 python-versions = ">=3.8"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "httpcore-1.0.9-py3-none-any.whl", hash = "sha256:2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55"},
@@ -799,7 +799,7 @@ version = "0.29.0"
 description = "The next generation HTTP client."
 optional = false
 python-versions = ">=3.10"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "httpx-0.29.0-py3-none-any.whl", hash = "sha256:6734dcf742ced6e8018e45d3f9f7728975b6b3e1085a24f3e2c056069d858bd1"},
@@ -825,7 +825,7 @@ version = "1.16.1"
 description = "Client library to download and publish models, datasets and other repos on the huggingface.co hub"
 optional = false
 python-versions = ">=3.10.0"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "huggingface_hub-1.16.1-py3-none-any.whl", hash = "sha256:64340de934b9ce37857ef85a82de72f5629e8a270f9119eabb12bf495eb53c22"},
@@ -862,7 +862,7 @@ version = "3.11"
 description = "Internationalized Domain Names in Applications (IDNA)"
 optional = false
 python-versions = ">=3.8"
-groups = ["main"]
+groups = ["main", "heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "idna-3.11-py3-none-any.whl", hash = "sha256:771a87f49d9defaf64091e6e6fe9c18d4833f140bd19464795bc32d966ca37ea"},
@@ -917,7 +917,7 @@ version = "3.1.6"
 description = "A very fast and expressive template engine."
 optional = false
 python-versions = ">=3.7"
-groups = ["main"]
+groups = ["main", "heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "jinja2-3.1.6-py3-none-any.whl", hash = "sha256:85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67"},
@@ -936,7 +936,7 @@ version = "1.6.0"
 description = "Lightweight pipelining with Python functions"
 optional = false
 python-versions = ">=3.10"
-groups = ["main"]
+groups = ["main", "heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "joblib-1.6.0-py3-none-any.whl", hash = "sha256:3dbbf9f6e4b592a2357b854608e980fe6390d131d7a82f011a377ef2ebef7aba"},
@@ -956,7 +956,7 @@ version = "1.5.1"
 description = "A fast implementation of the Cassowary constraint solver"
 optional = false
 python-versions = ">=3.10"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "kiwisolver-1.5.1-cp310-cp310-macosx_10_9_universal2.whl", hash = "sha256:1acc7e5b7ef05e9da8bb70cd6c7c4513090213d2e1ad9720f599f0bf6c52aec5"},
@@ -1108,7 +1108,7 @@ version = "4.7.0"
 description = "LightGBM Python-package"
 optional = false
 python-versions = ">=3.10"
-groups = ["main"]
+groups = ["main", "heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "lightgbm-4.7.0-py3-none-macosx_10_15_x86_64.whl", hash = "sha256:dfc1cfe8e760387be1e7ba7a214688be21fdff96e4ed9749188f83e1877c2477"},
@@ -1288,7 +1288,7 @@ version = "4.3.0"
 description = "Python port of markdown-it. Markdown parsing, done right!"
 optional = false
 python-versions = ">=3.10"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "markdown_it_py-4.3.0-py3-none-any.whl", hash = "sha256:7aa1511a46c39138de78d9eba92ce47e63124d8003fc98b3a351909e04239efa"},
@@ -1314,7 +1314,7 @@ version = "3.0.3"
 description = "Safely add untrusted strings to HTML/XML markup."
 optional = false
 python-versions = ">=3.9"
-groups = ["main"]
+groups = ["main", "heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "markupsafe-3.0.3-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:2f981d352f04553a7171b8e44369f2af4055f888dfb147d55e42d29e29e74559"},
@@ -1414,7 +1414,7 @@ version = "3.11.2"
 description = "Python plotting package"
 optional = false
 python-versions = ">=3.11"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "matplotlib-3.11.2-cp311-cp311-macosx_10_12_x86_64.whl", hash = "sha256:5e1e923a3fc3326b99ec0a6ff1ab1338ac6c6cc62ad9d8a9c944197c7f8c6221"},
@@ -1489,7 +1489,7 @@ version = "0.1.2"
 description = "Markdown URL utilities"
 optional = false
 python-versions = ">=3.7"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "mdurl-0.1.2-py3-none-any.whl", hash = "sha256:84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8"},
@@ -1502,7 +1502,7 @@ version = "0.32.5"
 description = "A framework for machine learning on Apple silicon."
 optional = false
 python-versions = ">=3.10"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform == \"darwin\" and platform_machine == \"arm64\""
 files = [
     {file = "mlx-0.32.5-cp310-cp310-macosx_14_0_arm64.whl", hash = "sha256:ca04f7777c7d25a627e7f3535766f722b4edff1e7fe5dc6dd929997f96467d36"},
@@ -1595,7 +1595,7 @@ version = "0.32.5"
 description = "A framework for machine learning on Apple silicon."
 optional = false
 python-versions = ">=3.10"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform == \"darwin\" and platform_machine == \"arm64\" and platform_system == \"Darwin\""
 files = [
     {file = "mlx_metal-0.32.5-py3-none-macosx_14_0_arm64.whl", hash = "sha256:c662c3543b9c5da2cbe121269cdf099d14447a48dac2d4d3e96965df3629c787"},
@@ -1610,7 +1610,7 @@ version = "1.3.0"
 description = "Python library for arbitrary-precision floating-point arithmetic"
 optional = false
 python-versions = "*"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "mpmath-1.3.0-py3-none-any.whl", hash = "sha256:a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c"},
@@ -1629,7 +1629,7 @@ version = "2.31.0"
 description = "Extremely lightweight compatibility layer between dataframe libraries"
 optional = false
 python-versions = ">=3.11"
-groups = ["main"]
+groups = ["main", "heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "narwhals-2.31.0-py3-none-any.whl", hash = "sha256:0c24d825592f8dee23e9fc869d7a129456481f6e7708def3091d04f68efafde6"},
@@ -1656,7 +1656,7 @@ version = "3.6"
 description = "Python package for creating and manipulating graphs and networks"
 optional = false
 python-versions = ">=3.11"
-groups = ["main"]
+groups = ["heavy"]
 markers = "(sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\") and python_version >= \"3.13\""
 files = [
     {file = "networkx-3.6-py3-none-any.whl", hash = "sha256:cdb395b105806062473d3be36458d8f1459a4e4b98e236a66c3a48996e07684f"},
@@ -1680,7 +1680,7 @@ version = "3.6.1"
 description = "Python package for creating and manipulating graphs and networks"
 optional = false
 python-versions = "!=3.14.1,>=3.11"
-groups = ["main"]
+groups = ["heavy"]
 markers = "(sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\") and python_version == \"3.11\""
 files = [
     {file = "networkx-3.6.1-py3-none-any.whl", hash = "sha256:d47fbf302e7d9cbbb9e2555a0d267983d2aa476bac30e90dfbe5669bd57f3762"},
@@ -1704,7 +1704,7 @@ version = "3.7"
 description = "Python package for creating and manipulating graphs and networks"
 optional = false
 python-versions = "!=3.14.1,>=3.12"
-groups = ["main"]
+groups = ["heavy"]
 markers = "(sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\") and python_version == \"3.12\""
 files = [
     {file = "networkx-3.7-py3-none-any.whl", hash = "sha256:e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0"},
@@ -1728,7 +1728,7 @@ version = "1.26.4"
 description = "Fundamental package for array computing in Python"
 optional = false
 python-versions = ">=3.9"
-groups = ["main"]
+groups = ["main", "heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "numpy-1.26.4-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:9ff0f4f29c51e2803569d7a51c2304de5554655a60c5d776e35b4a41413830d0"},
@@ -1775,7 +1775,7 @@ version = "13.4.1.3"
 description = "CUBLAS native runtime libraries"
 optional = false
 python-versions = ">=3"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform == \"linux\" and (platform_machine == \"aarch64\" or platform_machine == \"x86_64\") and platform_system == \"Linux\" or sys_platform == \"win32\" and platform_system == \"Linux\" and platform_machine == \"AMD64\""
 files = [
     {file = "nvidia_cublas-13.4.1.3-py3-none-manylinux_2_27_aarch64.whl", hash = "sha256:4eb1472bf92b741e7cf24da7978dde251b58ddec2092d9f6a04f3623eb4e9a15"},
@@ -1792,7 +1792,7 @@ version = "13.11.0.59"
 description = "CUBLAS native runtime libraries"
 optional = false
 python-versions = "*"
-groups = ["main"]
+groups = ["heavy"]
 markers = "(sys_platform != \"win32\" or platform_machine != \"AMD64\") and platform_system == \"Linux\" and (sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\")"
 files = [
     {file = "nvidia_cublas-13.11.0.59-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:f174229685d908a1c98313d1ac6c9acb7e5072d6c8c3830c237deb8ea3789ad8"},
@@ -1810,7 +1810,7 @@ version = "13.3.5.0.6"
 description = "CUDA CCCL"
 optional = false
 python-versions = ">=3"
-groups = ["main"]
+groups = ["heavy"]
 markers = "platform_system == \"Linux\" and (sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\")"
 files = [
     {file = "nvidia_cuda_cccl-13.3.5.0.6-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:6f30b8076b3e69951c459c94ae190bde51924b320076ebaec376d36848b4c76e"},
@@ -1825,7 +1825,7 @@ version = "13.2.86"
 description = "CUDA profiling tools runtime libs."
 optional = false
 python-versions = ">=3"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform == \"win32\" and platform_system == \"Linux\" and platform_machine == \"AMD64\" or sys_platform == \"linux\" and (platform_machine == \"aarch64\" or platform_machine == \"x86_64\") and platform_system == \"Linux\""
 files = [
     {file = "nvidia_cuda_cupti-13.2.86-py3-none-manylinux_2_25_aarch64.whl", hash = "sha256:d9a5c133f73fcb9013f3ada0da6fb54d4117618d81f3f5a0419417ea6ee829d4"},
@@ -1839,7 +1839,7 @@ version = "13.2.86"
 description = "NVRTC native runtime libraries"
 optional = false
 python-versions = ">=3"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform == \"win32\" and platform_system == \"Linux\" and platform_machine == \"AMD64\" or sys_platform == \"linux\" and (platform_machine == \"aarch64\" or platform_machine == \"x86_64\") and platform_system == \"Linux\""
 files = [
     {file = "nvidia_cuda_nvrtc-13.2.86-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl", hash = "sha256:8111c5130e967b78222ea2124145f8efe9ce201b752b2579a2513100a53be1c5"},
@@ -1853,7 +1853,7 @@ version = "13.5.79"
 description = "CUDA NVRTC"
 optional = false
 python-versions = "*"
-groups = ["main"]
+groups = ["heavy"]
 markers = "(sys_platform != \"win32\" or platform_machine != \"AMD64\") and platform_system == \"Linux\" and (sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\")"
 files = [
     {file = "nvidia_cuda_nvrtc-13.5.79-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl", hash = "sha256:6aa9dc4ff34175ec50027965859672e10adeab03aecf8b1cf67ca37b2764b313"},
@@ -1868,7 +1868,7 @@ version = "13.2.86"
 description = "CUDA Runtime native Libraries"
 optional = false
 python-versions = ">=3"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform == \"win32\" and platform_system == \"Linux\" and platform_machine == \"AMD64\" or sys_platform == \"linux\" and (platform_machine == \"aarch64\" or platform_machine == \"x86_64\") and platform_system == \"Linux\""
 files = [
     {file = "nvidia_cuda_runtime-13.2.86-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:37844957894bfdecf90243568d21a2cb251b66106915b71459a23c8e6ef2da69"},
@@ -1882,7 +1882,7 @@ version = "9.26.0.51"
 description = "cuDNN runtime libraries"
 optional = false
 python-versions = ">=3"
-groups = ["main"]
+groups = ["heavy"]
 markers = "platform_system == \"Linux\" and (sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\")"
 files = [
     {file = "nvidia_cudnn_cu13-9.26.0.51-py3-none-manylinux_2_27_aarch64.whl", hash = "sha256:8e5b4f5eccff721416f70ecf4353172fc4d5cdd8ca869fe6f983a4a5b0147b20"},
@@ -1899,7 +1899,7 @@ version = "12.2.0.57"
 description = "CUFFT native runtime libraries"
 optional = false
 python-versions = ">=3"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform == \"win32\" and platform_system == \"Linux\" and platform_machine == \"AMD64\" or sys_platform == \"linux\" and (platform_machine == \"aarch64\" or platform_machine == \"x86_64\") and platform_system == \"Linux\""
 files = [
     {file = "nvidia_cufft-12.2.0.57-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:1ed438568ae1088ba2c25789d10205d4104b8b140b7bd942e39a787947a0fb74"},
@@ -1916,7 +1916,7 @@ version = "1.17.1.22"
 description = "cuFile GPUDirect libraries"
 optional = false
 python-versions = ">=3"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform == \"linux\" and (platform_machine == \"aarch64\" or platform_machine == \"x86_64\") and platform_system == \"Linux\""
 files = [
     {file = "nvidia_cufile-1.17.1.22-py3-none-manylinux_2_27_aarch64.whl", hash = "sha256:bec33d7f1f12691dce330275246587569c2ed90b1ce43b0f94b3e1ce9268744b"},
@@ -1929,7 +1929,7 @@ version = "12.2.0.11"
 description = "CUDA solver native runtime libraries"
 optional = false
 python-versions = ">=3"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform == \"win32\" and platform_system == \"Linux\" and platform_machine == \"AMD64\" or sys_platform == \"linux\" and (platform_machine == \"aarch64\" or platform_machine == \"x86_64\") and platform_system == \"Linux\""
 files = [
     {file = "nvidia_cusolver-12.2.0.11-py3-none-manylinux_2_27_aarch64.whl", hash = "sha256:8be097fca28de6be0990ab216ee9b804dd51077e1d1d83acf6c9850650bdc64d"},
@@ -1948,7 +1948,7 @@ version = "12.7.10.12"
 description = "CUSPARSE native runtime libraries"
 optional = false
 python-versions = ">=3"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform == \"win32\" and platform_system == \"Linux\" and platform_machine == \"AMD64\" or sys_platform == \"linux\" and (platform_machine == \"aarch64\" or platform_machine == \"x86_64\") and platform_system == \"Linux\""
 files = [
     {file = "nvidia_cusparse-12.7.10.12-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:597eff2cd83e3ab1d1e3a0dce9c9c879d77cf64ec2659bfdb5af6a5d02e7aaa9"},
@@ -1965,7 +1965,7 @@ version = "12.9.8.2"
 description = "CUSPARSE native runtime libraries"
 optional = false
 python-versions = "*"
-groups = ["main"]
+groups = ["heavy"]
 markers = "<empty>"
 files = [
     {file = "nvidia_cusparse-12.9.8.2-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:603efdc3f837442c2ed80b58f0a9fa0756dab5669287c69c91da74239e5850f0"},
@@ -1983,7 +1983,7 @@ version = "0.8.1"
 description = "NVIDIA cuSPARSELt"
 optional = false
 python-versions = "*"
-groups = ["main"]
+groups = ["heavy"]
 markers = "platform_system == \"Linux\" and (sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\")"
 files = [
     {file = "nvidia_cusparselt_cu13-0.8.1-py3-none-manylinux2014_aarch64.whl", hash = "sha256:4dca476c50bf4780d46cd0bfbd82e2bc10a08e4fef7950917ce8d7578d22a23f"},
@@ -1997,7 +1997,7 @@ version = "2.30.7"
 description = "NVIDIA Collective Communication Library (NCCL) Runtime"
 optional = false
 python-versions = ">=3"
-groups = ["main"]
+groups = ["heavy"]
 markers = "platform_system == \"Linux\" and (sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\")"
 files = [
     {file = "nvidia_nccl_cu13-2.30.7-py3-none-manylinux_2_18_aarch64.whl", hash = "sha256:ca786ffa5a647c75d4d1f5cc72a6c4f537947e2ba8823d7c8aaf768e7a7b9f77"},
@@ -2010,7 +2010,7 @@ version = "13.5.79"
 description = "Nvidia JIT LTO Library"
 optional = false
 python-versions = "*"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform == \"win32\" and platform_system == \"Linux\" and platform_machine == \"AMD64\" or sys_platform == \"linux\" and (platform_machine == \"aarch64\" or platform_machine == \"x86_64\") and platform_system == \"Linux\""
 files = [
     {file = "nvidia_nvjitlink-13.5.79-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl", hash = "sha256:a5921ccc7a3b110952e60bfac6b4886d296f526d51c07beeef7e51113651dcf0"},
@@ -2025,7 +2025,7 @@ version = "3.7.2"
 description = "NVSHMEM creates a global address space that provides efficient and scalable communication for NVIDIA GPU clusters."
 optional = false
 python-versions = ">=3"
-groups = ["main"]
+groups = ["heavy"]
 markers = "platform_system == \"Linux\" and (sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\")"
 files = [
     {file = "nvidia_nvshmem_cu13-3.7.2-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:0e748308b9e0a8a8d81859353f3e6c98fbe85a85f652a915a2ba60149a0bd124"},
@@ -2041,7 +2041,7 @@ version = "13.2.86"
 description = "NVIDIA Tools Extension"
 optional = false
 python-versions = ">=3"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform == \"win32\" and platform_system == \"Linux\" and platform_machine == \"AMD64\" or sys_platform == \"linux\" and (platform_machine == \"aarch64\" or platform_machine == \"x86_64\") and platform_system == \"Linux\""
 files = [
     {file = "nvidia_nvtx-13.2.86-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:968ce72baee2a01791c7d3254000eac81f24677b0b91c62d21b449a1f309c245"},
@@ -2071,7 +2071,7 @@ version = "26.0"
 description = "Core utilities for Python packages"
 optional = false
 python-versions = ">=3.8"
-groups = ["main", "dev"]
+groups = ["main", "dev", "heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "packaging-26.0-py3-none-any.whl", hash = "sha256:b36f1fef9334a5588b4166f8bcd26a14e521f2b55e6b9de3aaa80d3ff7a37529"},
@@ -2084,7 +2084,7 @@ version = "2.3.3"
 description = "Powerful data structures for data analysis, time series, and statistics"
 optional = false
 python-versions = ">=3.9"
-groups = ["main"]
+groups = ["main", "heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "pandas-2.3.3-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:376c6446ae31770764215a6c937f72d917f214b43560603cd60da6408f183b6c"},
@@ -2204,7 +2204,7 @@ version = "13.0.0"
 description = "Python Imaging Library (fork)"
 optional = false
 python-versions = ">=3.11"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "pillow-13.0.0-cp311-cp311-macosx_10_10_x86_64.whl", hash = "sha256:6f38f3f885a09cafc93fd667b1173a92f379e43785d635e7983c893f0da319fb"},
@@ -2323,7 +2323,7 @@ version = "2.12.5"
 description = "Data validation using Python type hints"
 optional = false
 python-versions = ">=3.9"
-groups = ["main"]
+groups = ["main", "heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "pydantic-2.12.5-py3-none-any.whl", hash = "sha256:e561593fccf61e8a20fc46dfc2dfe075b8be7d0188df33f221ad1f0139180f9d"},
@@ -2346,7 +2346,7 @@ version = "2.41.5"
 description = "Core functionality for Pydantic validation and serialization"
 optional = false
 python-versions = ">=3.9"
-groups = ["main"]
+groups = ["main", "heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "pydantic_core-2.41.5-cp310-cp310-macosx_10_12_x86_64.whl", hash = "sha256:77b63866ca88d804225eaa4af3e664c5faf3568cea95360d21f4725ab6e07146"},
@@ -2481,7 +2481,7 @@ version = "2.15.0"
 description = "Settings management using Pydantic"
 optional = false
 python-versions = ">=3.10"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "pydantic_settings-2.15.0-py3-none-any.whl", hash = "sha256:0ba092c291c94baceb5eff768aa0d56400a457585bc0175925a5a5510303da42"},
@@ -2506,7 +2506,7 @@ version = "4.0.1"
 description = "Python interface to Graphviz's Dot"
 optional = false
 python-versions = ">=3.8"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "pydot-4.0.1-py3-none-any.whl", hash = "sha256:869c0efadd2708c0be1f916eb669f3d664ca684bc57ffb7ecc08e70d5e93fee6"},
@@ -2529,7 +2529,7 @@ version = "2.19.2"
 description = "Pygments is a syntax highlighting package written in Python."
 optional = false
 python-versions = ">=3.8"
-groups = ["main", "dev"]
+groups = ["dev", "heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "pygments-2.19.2-py3-none-any.whl", hash = "sha256:86540386c03d588bb81d44bc3928634ff26449851e99741617ecb9037ee5ec0b"},
@@ -2545,7 +2545,7 @@ version = "3.3.3"
 description = "pyparsing - Classes and methods to define and execute parsing grammars"
 optional = false
 python-versions = ">=3.9"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "pyparsing-3.3.3-py3-none-any.whl", hash = "sha256:ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4"},
@@ -2584,7 +2584,7 @@ version = "2.9.0.post0"
 description = "Extensions to the standard Python datetime module"
 optional = false
 python-versions = "!=3.0.*,!=3.1.*,!=3.2.*,>=2.7"
-groups = ["main"]
+groups = ["main", "heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "python-dateutil-2.9.0.post0.tar.gz", hash = "sha256:37dd54208da7e1cd875388217d5e00ebd4179249f90fb72437e91a35459a0ad3"},
@@ -2600,7 +2600,7 @@ version = "1.2.1"
 description = "Read key-value pairs from a .env file and set them as environment variables"
 optional = false
 python-versions = ">=3.9"
-groups = ["main"]
+groups = ["main", "heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "python_dotenv-1.2.1-py3-none-any.whl", hash = "sha256:b81ee9561e9ca4004139c6cbba3a238c32b03e4894671e181b671e8cb8425d61"},
@@ -2616,7 +2616,7 @@ version = "2025.2"
 description = "World timezone definitions, modern and historical"
 optional = false
 python-versions = "*"
-groups = ["main"]
+groups = ["main", "heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "pytz-2025.2-py2.py3-none-any.whl", hash = "sha256:5ddf76296dd8c44c26eb8f4b6f35488f3ccbf6fbbd7adee0b7262d43f0ec2f00"},
@@ -2629,7 +2629,7 @@ version = "6.0.4"
 description = "YAML parser and emitter for Python"
 optional = false
 python-versions = ">=3.10"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "pyyaml-6.0.4-cp310-cp310-macosx_10_15_x86_64.whl", hash = "sha256:78be5a1b05a5d1fd46d0290393e5deeb581fa617585462c1b84f7c6b0cb1e489"},
@@ -2715,7 +2715,7 @@ version = "2.32.5"
 description = "Python HTTP for Humans."
 optional = false
 python-versions = ">=3.9"
-groups = ["main"]
+groups = ["main", "heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "requests-2.32.5-py3-none-any.whl", hash = "sha256:2462f94637a34fd532264295e186976db0f5d453d1cdd31473c85a6a161affb6"},
@@ -2738,7 +2738,7 @@ version = "15.0.0"
 description = "Render rich text, tables, progress bars, syntax highlighting, markdown and more to the terminal"
 optional = false
 python-versions = ">=3.9.0"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "rich-15.0.0-py3-none-any.whl", hash = "sha256:33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb"},
@@ -2786,7 +2786,7 @@ version = "0.8.0"
 description = ""
 optional = false
 python-versions = ">=3.10"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "safetensors-0.8.0-cp310-abi3-macosx_10_12_x86_64.whl", hash = "sha256:c554f85858e05226d3c2828e32395e677434685d6d94594a41643361c5e837f0"},
@@ -2829,7 +2829,7 @@ version = "1.9.1"
 description = "A set of python modules for machine learning and data mining"
 optional = false
 python-versions = ">=3.11"
-groups = ["main"]
+groups = ["main", "heavy"]
 markers = "(sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\") and python_version == \"3.11\""
 files = [
     {file = "scikit_learn-1.9.1-cp311-cp311-macosx_10_9_x86_64.whl", hash = "sha256:326c188f92084bf58664229f4578eeab6176313b37cd5dfc85abd92b94130c58"},
@@ -2890,7 +2890,7 @@ version = "1.10.0"
 description = "A set of python modules for machine learning and data mining"
 optional = false
 python-versions = ">=3.12"
-groups = ["main"]
+groups = ["main", "heavy"]
 markers = "(sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\") and python_version >= \"3.12\""
 files = [
     {file = "scikit_learn-1.10.0-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:60f9ea230f78a5a283d0a90e2bfe1ac6eb307c0c4c0f5c1c52a3c003ff365c7c"},
@@ -2945,7 +2945,7 @@ version = "1.17.1"
 description = "Fundamental algorithms for scientific computing in Python"
 optional = false
 python-versions = ">=3.11"
-groups = ["main"]
+groups = ["main", "heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "scipy-1.17.1-cp311-cp311-macosx_10_14_x86_64.whl", hash = "sha256:1f95b894f13729334fb990162e911c9e5dc1ab390c58aa6cbecb389c5b5e28ec"},
@@ -3025,7 +3025,7 @@ version = "84.2.1"
 description = "Most extensible Python build backend with support for C/C++ extension modules"
 optional = false
 python-versions = ">=3.10"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "setuptools-84.2.1-py3-none-any.whl", hash = "sha256:ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2"},
@@ -3047,7 +3047,7 @@ version = "1.5.4"
 description = "Tool to Detect Surrounding Shell"
 optional = false
 python-versions = ">=3.7"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "shellingham-1.5.4-py2.py3-none-any.whl", hash = "sha256:7ecfff8f2fd72616f7481040475a65b2bf8af90a56c89140852d1120324e8686"},
@@ -3060,7 +3060,7 @@ version = "1.17.0"
 description = "Python 2 and 3 compatibility utilities"
 optional = false
 python-versions = "!=3.0.*,!=3.1.*,!=3.2.*,>=2.7"
-groups = ["main"]
+groups = ["main", "heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "six-1.17.0-py2.py3-none-any.whl", hash = "sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274"},
@@ -3073,7 +3073,7 @@ version = "0.10.1"
 description = "Machine learning with dataframes"
 optional = false
 python-versions = ">=3.10"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "skrub-0.10.1-py3-none-any.whl", hash = "sha256:553c6f9b19a2cb97bba776a28255e7e024e77d4f50d7c6c70b4805f4e668a3cc"},
@@ -3182,7 +3182,7 @@ version = "1.14.0"
 description = "Computer algebra system (CAS) in Python"
 optional = false
 python-versions = ">=3.9"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "sympy-1.14.0-py3-none-any.whl", hash = "sha256:e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5"},
@@ -3201,7 +3201,7 @@ version = "10.3.0"
 description = "TabPFN: Foundation model for tabular data"
 optional = false
 python-versions = ">=3.10"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "tabpfn-10.3.0-py3-none-any.whl", hash = "sha256:dc49b759919214c3db55dfc4c4f6b13b475bbff7a45f52f3003eae4054fcef22"},
@@ -3253,7 +3253,7 @@ version = "3.8.0"
 description = "threadpoolctl"
 optional = false
 python-versions = ">=3.10"
-groups = ["main"]
+groups = ["main", "heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "threadpoolctl-3.8.0-py3-none-any.whl", hash = "sha256:f1b49c82704d50f13ffae019c727b0fa4f6791a58f48f06a09c45face1be66da"},
@@ -3266,7 +3266,7 @@ version = "2.15.0"
 description = "Tensors and Dynamic neural networks in Python with strong GPU acceleration"
 optional = false
 python-versions = ">=3.11"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "torch-2.15.0-cp311-cp311-macosx_14_0_arm64.whl", hash = "sha256:e808b63d616a43b326e1a5677d45a2e5babe7a8ce27edb03ddb48e7dd9b6d663"},
@@ -3326,7 +3326,7 @@ version = "4.70.1"
 description = "Fast, Extensible Progress Meter"
 optional = false
 python-versions = ">=3.8"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "tqdm-4.70.1-py3-none-any.whl", hash = "sha256:c293e525e6fef9c20e8728fd4612df02a0aa31bb5fe91ecd93e123b1b7bffa73"},
@@ -3348,7 +3348,7 @@ version = "3.9.0"
 description = "A language and compiler for custom Deep Learning operations"
 optional = false
 python-versions = "<3.16,>=3.11"
-groups = ["main"]
+groups = ["heavy"]
 markers = "platform_system == \"Linux\" and (sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\") and python_version < \"3.16\""
 files = [
     {file = "triton-3.9.0-cp311-cp311-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:feaaec13578ca84301d561d034cb08b3ae293d7f0b7ab6b8ddbb2d6796363716"},
@@ -3367,7 +3367,7 @@ version = "0.29.3"
 description = "Typer, build great CLIs. Easy to code. Based on Python type hints."
 optional = false
 python-versions = ">=3.11"
-groups = ["main"]
+groups = ["heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "typer-0.29.3-py3-none-any.whl", hash = "sha256:1fd37275046faecc86caa2e0e313978c10db71533fc0fe1a48f4e03a60efc23c"},
@@ -3387,7 +3387,7 @@ version = "4.15.0"
 description = "Backported and Experimental Type Hints for Python 3.9+"
 optional = false
 python-versions = ">=3.9"
-groups = ["main"]
+groups = ["main", "heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "typing_extensions-4.15.0-py3-none-any.whl", hash = "sha256:f0fa19c6845758ab08074a0cfa8b7aecb71c999ca73d62883bc25cc018c4e548"},
@@ -3400,7 +3400,7 @@ version = "0.4.2"
 description = "Runtime typing introspection tools"
 optional = false
 python-versions = ">=3.9"
-groups = ["main"]
+groups = ["main", "heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "typing_inspection-0.4.2-py3-none-any.whl", hash = "sha256:4ed1cacbdc298c220f1bd249ed5287caa16f34d44ef4e9c3d0cbad5b521545e7"},
@@ -3416,7 +3416,7 @@ version = "2025.3"
 description = "Provider of IANA time zone data"
 optional = false
 python-versions = ">=2"
-groups = ["main"]
+groups = ["main", "heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "tzdata-2025.3-py2.py3-none-any.whl", hash = "sha256:06a47e5700f3081aab02b2e513160914ff0694bce9947d6b76ebd6bf57cfc5d1"},
@@ -3429,7 +3429,7 @@ version = "2.6.3"
 description = "HTTP library with thread-safe connection pooling, file post, and more."
 optional = false
 python-versions = ">=3.9"
-groups = ["main"]
+groups = ["main", "heavy"]
 markers = "sys_platform != \"linux\" or platform_machine != \"aarch64\" and platform_machine != \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"x86_64\""
 files = [
     {file = "urllib3-2.6.3-py3-none-any.whl", hash = "sha256:bf272323e553dfb2e87d9bfd225ca7b0f467b919d7bbd355436d3fd37cb0acd4"},
@@ -3579,4 +3579,4 @@ dev = ["pytest", "setuptools"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11,<4.0"
-content-hash = "539d5f4a1b3a126eff5d6f40b484d7bb75ec8b8ef6966a96f567407b67613953"
+content-hash = "4e19513787bfd07eaa54aab55c465abd775041233fa8f41504616bf6e7ecfaff"

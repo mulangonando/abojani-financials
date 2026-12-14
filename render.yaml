@@ -8,20 +8,15 @@ services:
     name: abojani-insight
     runtime: docker
     dockerfilePath: ./Dockerfile
-    # TabPFN pulls in PyTorch; 2 GB RAM (standard) is the practical floor. Drop
-    # to "starter" only if you remove TabPFN (the engine falls back gracefully).
-    plan: standard
+    # Free tier (512 MB). It cannot run PyTorch, so the Docker image is built
+    # WITHOUT TabPFN (it lives in the `heavy` Poetry group, excluded by
+    # `poetry install --only main`). Every other model still works; the engine
+    # reports TabPFN unavailable and falls back. To re-enable TabPFN later:
+    # bump this to `standard`, add back the disk + ABOJANI_TABPFN_WEIGHTS, and
+    # install the heavy group in the Dockerfile.
+    plan: free
     healthCheckPath: /health
     autoDeploy: true
-
-    # Persists the TabPFN weights across deploys. Seeded once (on the first
-    # deploy from a branch that still carries the weights); afterwards the
-    # `deploy` branch drops the weights, so later builds pull no LFS object and
-    # the app just reads the already-seeded copy from this disk.
-    disk:
-      name: tabpfn-weights
-      mountPath: /var/tabpfn-weights
-      sizeGB: 2
 
     envVars:
       # API-key gate. Set the SAME value for both in the dashboard: the backend
@@ -36,12 +31,3 @@ services:
       # Same-origin API calls from the SPA (no dev proxy in production).
       - key: VITE_API_BASE
         value: ""
-      # The app loads TabPFN from this path on the disk. The container's
-      # entrypoint seeds it from the baked-in weights on first boot (when the
-      # branch still carries them); on the slimmed `deploy` branch the file is
-      # already there, so nothing is copied and no weights ride in the image.
-      - key: ABOJANI_TABPFN_WEIGHTS
-        value: /var/tabpfn-weights/tabpfn-v3.5-20260909.safetensors
-
-
-

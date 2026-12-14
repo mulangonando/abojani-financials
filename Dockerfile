@@ -45,23 +45,10 @@ RUN poetry install --only main
 COPY data/abojani.db ./data/abojani.db
 COPY --from=ui /ui/dist ./ui/dist
 
-# TabPFN weights (tracked via Git LFS on the archive branch). On the `main`
-# archive branch these are the real ~836 MB files; on the slimmed `deploy`
-# branch only a .gitkeep remains, so this copies an (almost) empty dir. Either
-# way the entrypoint below seeds/loads from the persistent disk.
-COPY pretrained_weights/ ./pretrained_weights/
-
 EXPOSE 8000
 
-# Entrypoint: if a weights path is configured and the disk copy is missing, seed
-# it once from any baked-in weights (first deploy on a branch that still carries
-# them). On later/slim deploys the disk file already exists, so nothing copies
-# and no weights need to be in the image. Then start the server.
-# One worker keeps the (torch-heavy) memory bounded; long timeout covers TabPFN.
-CMD if [ -n "$ABOJANI_TABPFN_WEIGHTS" ] && [ ! -f "$ABOJANI_TABPFN_WEIGHTS" ]; then \
-      mkdir -p "$(dirname "$ABOJANI_TABPFN_WEIGHTS")"; \
-      for f in pretrained_weights/TabPFN/*.safetensors; do \
-        [ -f "$f" ] && cp "$f" "$ABOJANI_TABPFN_WEIGHTS" && echo "seeded TabPFN weights -> $ABOJANI_TABPFN_WEIGHTS"; \
-      done; \
-    fi; \
-    exec gunicorn --bind "0.0.0.0:${PORT:-8000}" --workers 1 --threads 4 --timeout 180 "abojani_insight.app:create_app()"
+# One worker keeps memory bounded for the free 512 MB instance; threads cover
+# concurrent requests, and the timeout covers the walk-forward backtests.
+# (TabPFN is excluded from this image — see pyproject `heavy` group — so there's
+# no torch/weights to load; the engine simply omits it and uses the rest.)
+CMD exec gunicorn --bind "0.0.0.0:${PORT:-8000}" --workers 1 --threads 4 --timeout 180 "abojani_insight.app:create_app()"
