@@ -47,26 +47,26 @@ def modelable_targets_by_ticker() -> dict[str, list[str]]:
     """Per ticker, the targets a regression model can actually fit.
 
     A model anchors its growth forecast on the latest period's current level, so
-    a target is modelable only when that inference-row value is present. (SCOM,
-    for example, has no recent net_profit, so only profit_before_tax is listed.)
-    Drift still works for the others — this just tells the UI which target to
-    open on so the deep-dive isn't a drift fallback by default.
+    a target is modelable only when that latest reported period has a value for
+    it. (SCOM, for example, has no recent net_profit, so only profit_before_tax
+    is listed.) This is a cheap DB read — the latest row per ticker — so it keeps
+    /meta/catalog light (no feature-matrix build).
     """
-    import pandas as pd
-
-    from abojani_insight.features.half_year import load_feature_matrix
-
-    matrix = load_feature_matrix()
-    if "is_inference" not in matrix.columns:
-        return {}
-    inf = matrix[matrix["is_inference"].fillna(False).astype(bool)]
+    with get_conn() as conn:
+        rows = conn.execute(
+            """
+            SELECT f.ticker, f.net_profit, f.profit_before_tax
+            FROM financials_half_year f
+            JOIN (
+                SELECT ticker, MAX(period_end) AS mx
+                FROM financials_half_year GROUP BY ticker
+            ) last ON last.ticker = f.ticker AND last.mx = f.period_end
+            """
+        ).fetchall()
     out: dict[str, list[str]] = {}
-    for _, row in inf.iterrows():
-        tgts = [
-            t
-            for t in SUPPORTED_TARGETS
-            if f"cur_{t}" in row and pd.notna(row[f"cur_{t}"])
-        ]
+    for row in rows:
+        vals = {"net_profit": row["net_profit"], "profit_before_tax": row["profit_before_tax"]}
+        tgts = [t for t in SUPPORTED_TARGETS if vals.get(t) is not None]
         out[str(row["ticker"])] = tgts or list(SUPPORTED_TARGETS)
     return out
 

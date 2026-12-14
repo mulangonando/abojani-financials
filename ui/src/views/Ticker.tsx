@@ -27,19 +27,20 @@ export function Ticker({
 }) {
   const [method, setMethod] = useState("ridge");
 
-  // Static per (ticker, target): history, model comparison, factors, catalog.
-  const base = useAsync(
-    () => Promise.all([
-      api.history(ticker, target),
-      api.compare(ticker, target),
-      api.factors(ticker, target),
-      api.catalog(),
-    ]),
-    [ticker, target],
+  // Independent fetches so one failing request can't blank the whole page
+  // (e.g. a slow /backtest shouldn't hide history, drivers, or factors).
+  const histA = useAsync(() => api.history(ticker, target), [ticker, target]);
+  const compareA = useAsync(() => api.compare(ticker, target), [ticker, target]);
+  const factorsA = useAsync(() => api.factors(ticker, target), [ticker, target]);
+  const catalogA = useAsync(() => api.catalog(), []); // ticker-independent
+  const forecastA = useAsync(
+    () => api.forecast(ticker, target, method).catch(() => null),
+    [ticker, target, method],
   );
+  const backtestA = useAsync(() => api.backtestSeries(ticker, target, method), [ticker, target, method]);
 
   // Offer only installed methods; fall back the selection if it's unavailable.
-  const installed = base.data?.[3].methods;
+  const installed = catalogA.data?.methods;
   const options = installed ? SELECTABLE.filter((m) => installed.includes(m)) : SELECTABLE;
   useEffect(() => {
     if (installed && !installed.includes(method)) {
@@ -47,17 +48,9 @@ export function Ticker({
     }
   }, [installed]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Per method: the headline forecast and its backtest track record.
-  const per = useAsync(
-    () => Promise.all([
-      api.forecast(ticker, target, method).catch(() => null),
-      api.backtestSeries(ticker, target, method),
-    ]),
-    [ticker, target, method],
-  );
-
-  const hist = base.data?.[0].history ?? [];
+  const hist = histA.data?.history ?? [];
   const last = hist.length ? hist[hist.length - 1].value : null;
+  const factors = [...(factorsA.data?.macro ?? []), ...(factorsA.data?.micro ?? [])];
 
   return (
     <div className="grid" style={{ gap: 16 }}>
@@ -76,40 +69,40 @@ export function Ticker({
 
       <div className="grid detail-layout">
         <Card title="History & forecast" caption={`Past half-year ${target.replace("_", " ")} with the ${methodName(method)} forecast and its interval`}>
-          {base.loading || per.loading ? <Loading what="forecast" /> :
-            base.error ? <ErrorState error={base.error} /> :
-            <HistoryForecastChart history={base.data![0].history} forecast={per.data?.[0] ?? null} palette={palette} />}
+          {histA.loading || forecastA.loading ? <Loading what="forecast" /> :
+            histA.error ? <ErrorState error={histA.error} /> :
+            <HistoryForecastChart history={histA.data!.history} forecast={forecastA.data ?? null} palette={palette} />}
         </Card>
 
         <Card title="Top Drivers" caption={`What moves the ${methodName(method)} forecast`}>
-          {per.loading ? <Loading what="drivers" /> :
-            per.error ? <ErrorState error={per.error} /> :
+          {forecastA.loading ? <Loading what="drivers" /> :
+            forecastA.error ? <ErrorState error={forecastA.error} /> :
             <DriversChart
-              drivers={per.data?.[0]?.drivers ?? []}
-              method={per.data?.[0]?.method ?? method}
+              drivers={forecastA.data?.drivers ?? []}
+              method={forecastA.data?.method ?? method}
               selectedMethod={method}
-              factors={[...(base.data?.[2].macro ?? []), ...(base.data?.[2].micro ?? [])]}
+              factors={factors}
               palette={palette} />}
         </Card>
       </div>
 
       <Card title="Track record" caption={`How ${methodName(method)} would have predicted past half-years vs the drift benchmark`}>
-        {per.loading ? <Loading what="backtest" /> :
-          per.error ? <ErrorState error={per.error} /> :
-          <BacktestTrackRecord bt={per.data![1]} palette={palette} />}
+        {backtestA.loading ? <Loading what="backtest" /> :
+          backtestA.error ? <ErrorState error={backtestA.error} /> :
+          <BacktestTrackRecord bt={backtestA.data!} palette={palette} />}
       </Card>
 
       <div className="grid detail-layout">
         <Card title="Model comparison" caption="Every method's next-half forecast — click a model to see its backtest">
-          {base.loading ? <Loading what="models" /> :
-            base.error ? <ErrorState error={base.error} /> :
-            <ModelComparisonTable compare={base.data![1]} current={last} selected={method} onSelect={setMethod} />}
+          {compareA.loading ? <Loading what="models" /> :
+            compareA.error ? <ErrorState error={compareA.error} /> :
+            <ModelComparisonTable compare={compareA.data!} current={last} selected={method} onSelect={setMethod} />}
         </Card>
 
         <Card title="Relevant economic factors" caption="The macro & company inputs behind the next-period forecast">
-          {base.loading ? <Loading what="factors" /> :
-            base.error ? <ErrorState error={base.error} /> :
-            <FactorsPanel macro={base.data![2].macro} micro={base.data![2].micro} />}
+          {factorsA.loading ? <Loading what="factors" /> :
+            factorsA.error ? <ErrorState error={factorsA.error} /> :
+            <FactorsPanel macro={factorsA.data!.macro} micro={factorsA.data!.micro} />}
         </Card>
       </div>
     </div>
