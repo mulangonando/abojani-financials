@@ -37,6 +37,7 @@ from abojani_insight.services.catalog import (
 )
 from abojani_insight.services.context import current_half_summary, forecast_factors
 from abojani_insight.services.history import pnl_history
+from abojani_insight.services import serving_cache
 from abojani_insight.services.equities import equities_signals
 from abojani_insight.services.signals import fx_signals, fx_summary, latest_event_summary
 from abojani_insight.utils_csv import normalize_columns, read_csv_upload
@@ -331,6 +332,9 @@ def create_app() -> Flask:
         target = request.args.get("target", "net_profit")
         if not ticker:
             return jsonify({"error": "ticker is required"}), 400
+        cached = serving_cache.get(serving_cache.compare_key(ticker, target))
+        if cached is not None:
+            return jsonify(cached)
         # Only the methods actually installed in this environment (so a slim
         # deploy without statsmodels/lightgbm/tabpfn doesn't attempt them).
         methods = available_methods()
@@ -403,6 +407,9 @@ def create_app() -> Flask:
         method = request.args.get("method", "drift")
         if not ticker:
             return jsonify({"error": "ticker is required"}), 400
+        cached = serving_cache.get(serving_cache.backtest_key(ticker, target, method))
+        if cached is not None:
+            return jsonify(cached)
         return jsonify(backtest_series(ticker, target, method=method))
 
     # --- SPA (served in the combined deployment) ------------------------------

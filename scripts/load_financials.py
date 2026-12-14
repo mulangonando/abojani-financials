@@ -67,6 +67,14 @@ def main() -> None:
     dest = save_feature_matrix()
     print(f"\nPrebuilt feature matrix refreshed -> {dest}")
 
+    # Refresh the serving cache (precomputed backtests/comparisons) in a fresh
+    # process so it computes against the just-updated data, not a stale cache.
+    import subprocess
+    import sys
+
+    print("Rebuilding serving cache (precomputed backtests/comparisons)...")
+    subprocess.run([sys.executable, "scripts/build_serving_cache.py"], check=False)
+
 
 if __name__ == "__main__":
     main()
