@@ -14,6 +14,67 @@
 
 ---
 
+## Checkpoints — exact revert tags
+
+All Phase 5 work lives on the **local** branch `phase5-nowcast` (nothing pushed to GitHub). `main`
+stays the deployed production state. Each tag below is a working, tested revert point:
+
+| tag | commit | reverts you to |
+|---|---|---|
+| `phase5-nowcast-backtested` | `2a795ab` | steps 1–3a: the validated backtested nowcast (120 tests) |
+| `phase5-live-loop` | `0dfa0d6` | + the live daily loop, no harvester (126 tests) |
+| `phase5-harvester-scaffold` | `a014f66` | + the inert harvester scaffold (137 tests) — latest feature checkpoint |
+| `main` | `6f6a0cd` | clean production (no Phase 5 code at all) |
+
+```
+git checkout phase5-nowcast-backtested   # fall back to the validated nowcast
+git checkout main                        # fall back to clean production
+git checkout phase5-nowcast              # return to the latest Phase 5 work
+```
+Reverting is clean: every change is additive (new files + small additive edits), so checking out an
+earlier tag simply removes the later files. Further work = new additive commits = new revert points.
+
+---
+
+## Explainability
+
+### What is P(down)?
+**P(down) = the model's estimated probability that the half's growth is negative** — that this half's
+result comes in *below* the prior half (`P(g_T < 0)`, where `g_T = (result_T − result_{T-1}) /
+|result_{T-1}|`). It is a *probability*, not a yes/no flip.
+
+How it's computed: the quantile model predicts growth at τ = 0.1 / 0.25 / 0.5 / 0.75 / 0.9 — a small
+distribution of where growth might land. Those quantiles form a CDF; **P(down) is where zero falls on
+it** (linear-interpolate the CDF at `g = 0`). Intuition:
+- All quantiles above 0 (even the low τ=0.1) → whole distribution says "up" → P(down) ≈ 0.
+- All quantiles below 0 → "down" → P(down) ≈ 1.
+- Median just above 0 but τ=0.25/0.1 dip well below 0 → positive point estimate yet real downside risk →
+  P(down) moderate (~0.3–0.5).
+
+How it's used (the operating rule): compare P(down) to a **cost-sensitive threshold** (LightGBM band
+~0.30–0.35; TabPFN ~0.40–0.50 — its distribution runs wider, so its scale differs). If P(down) ≥
+threshold we **call a down and report the downside magnitude** (the τ=0.25 quantile level); otherwise we
+trust the median (point) forecast. That is how "direction" becomes a tunable, calibrated decision rather
+than a brittle `sign(prediction)` — and why lowering the threshold catches more real drops at the cost of
+more false alarms.
+
+### How does the "live daily loop (no harvester)" work if there's no live harvesting?
+Two different senses of "live" — the name disambiguates them:
+- **Live daily loop** = refresh the **numeric daily series** (FX, global macro, policy rates) through the
+  existing **API connectors** (CBK forex page, FRED API) up to today, then recompute the nowcast for each
+  ticker's current in-progress half. This is direct data *ingestion*, and it IS live/daily.
+- **"no harvester"** = it deliberately does **not** run the **web-search event harvester** — the LLM +
+  search pipeline (step 3b scaffold) that discovers discrete *catalyst events* (profit warnings,
+  elections, M&A). Step 3a measured that broad curated events gave no direction lift, so the loop excludes
+  event harvesting on purpose.
+
+So the loop is "live" by refreshing market/macro *numbers* via APIs; "no harvester" only means it skips
+*event-text discovery*. `scripts/refresh_daily.py` does the numeric refresh; `scripts/live_nowcast.py`
+prints the belief. (As shipped, nothing has been fetched live in-session — it needs the scheduled refresh
+with API keys; NSE equities/indices have no connector, so those markers stay stale and are flagged.)
+
+---
+
 ## Step 1 — directional metric + next-half BASELINE (2026-12-15)
 
 Code: `services/direction.py` (`directional_metrics`, `pool_counts`), wired into
