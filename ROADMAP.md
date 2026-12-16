@@ -193,9 +193,10 @@ The dataset drop is Excel, not CSV, and the current loaders only read CSV. See
       can be nowcast and updated daily as markers accumulate. → `features/nowcast.py`.
 - [x] **Multi-snapshot training** (each historic half at ~1/2/3/4/5/6 months elapsed)
       so the model learns partial→final and sharpens as the half closes. → 6 snapshots/half.
-- [ ] **Daily ingestion loop** (CBK FX, equities, policy rates, FRED macro, CBR/Fed/BoE
-      events) → recompute current-half partial features → re-nowcast. *(needs the live
-      current half; DB currently has no in-progress half.)*
+- [x] **Daily ingestion loop** — `scripts/refresh_daily.py` (FX+FRED, isolated, `ingest_runs`-logged,
+      clears cache) → `services/nowcast_live.py` synthesizes each ticker's in-progress half and emits a live
+      belief (direction/P(down)/downside/interval); `scripts/live_nowcast.py` CLI. **Gap:** NSE equities/
+      indices have no live connector (markers stale until an NSE feed is wired); stale sources are flagged.
 - [x] **Directional-accuracy metric split by up vs down** in `backtest.py`; first-class
       ship gate alongside MAE (the goal cares about this, not MAE). → `services/direction.py`.
 - [x] **Seasonal features**: fiscal-half (H1/H2) indicator, period-end month, per-company

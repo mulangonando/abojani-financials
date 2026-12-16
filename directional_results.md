@@ -203,8 +203,28 @@ the live harvester (3b) for *those* is a separate, speculative bet — flagged, 
 
 ## Open / next
 
-- **3b — live web harvester + daily ingestion loop + Postgres/worker** — *gated.* The 3a result says broad
-  regimes don't help, so 3b is only worth it aimed at fine name-specific catalysts, and it needs a search
-  API key + an LLM API key + a persistent Postgres instance (user-provided). Not started.
+- **3b — live web harvester + Postgres/worker** — *gated/scaffold only* (see below). Broad regimes
+  don't help; worth it only for fine name-specific catalysts; needs search+LLM keys + persistent Postgres.
 - SRMR re-score on the nowcast matrix (deferred).
-- Live same-half nowcast requires an in-progress half (needs the daily ingestion loop).
+
+---
+
+## Step 3 (live daily loop, no harvester) — BUILT (2026-12-16)
+
+The operational payoff: a **running belief about each ticker's current, in-progress half**. Code:
+`services/nowcast_live.py` (`current_half_bounds`, `append_current_half` synthesizes the unreported
+current half as an inference row, `live_nowcast`/`load_live_nowcast` fit the quantile nowcast on all
+reported history and predict it), `scripts/refresh_daily.py` (refresh FX+FRED, isolated per source,
+`ingest_runs`-logged, clears the feature cache), `scripts/live_nowcast.py` (CLI). `tests/test_nowcast_live.py`
+(6 tests). Belief per ticker = elapsed_fraction, direction, **P(down)**, prior/point/**downside** levels,
+τ10–τ90 interval.
+
+**Freshness is explicit.** FX + global macro refresh via connectors; **NSE equities/indices have no live
+connector** (historical xlsx only) so those markers freeze at last load. `data_as_of` = newest daily date,
+`stale_sources` names the laggards — a thin early-half belief is never mistaken for a full one. Current
+run (as of 2026-12-10, FX/equity/index stale at ~Jul) leans on anchors + fresh policy; it will sharpen
+once `refresh_daily.py` runs with keys. Example live beliefs (lightgbm_quantile@0.35): DTK/BAT/SCBK
+flagged down (P(down) 0.77–0.81), EABL strong up — illustrative, markers still stale.
+
+**Gap to fully-live:** wire an NSE price feed (equities/indices) so those markers refresh too; schedule
+`refresh_daily.py` → `live_nowcast` daily.
