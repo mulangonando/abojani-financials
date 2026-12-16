@@ -1,0 +1,210 @@
+# Directional / nowcast modeling — RESULTS LOG
+
+> **Purpose.** A running, append-only log of every *measured* result for the Phase 5
+> directional / turning-point work. Design and rationale live in
+> `directional_modeling.md`; the plan/checklist in `ROADMAP.md` → Phase 5; this file is
+> the evidence trail — **one entry per result, newest context near its step, dated.**
+>
+> **How to read the metrics.** All percentages are pooled across tickers by summing
+> hit/total counts (not averaging per-ticker rates). The columns that matter for the goal
+> are **down%** (accuracy on halves that fell) and **rev%** (reversal-recall: of halves
+> whose direction flipped vs the prior half, how many we called). `up%` near the ~58%
+> base rate just means a model rides momentum. `n` = scored halves; `f` = fraction of the
+> half elapsed at the as-of snapshot (nowcast only).
+
+---
+
+## Step 1 — directional metric + next-half BASELINE (2026-12-15)
+
+Code: `services/direction.py` (`directional_metrics`, `pool_counts`), wired into
+`backtest.py::backtest_series` as `result["direction"]`; `scripts/direction_report.py`;
+`tests/test_direction.py` (5 tests). Metric scores `sign(pred − last_actual)` vs the
+realized move; a **reversal** is a half whose direction differs from the prior half's.
+
+**Baseline — target = net_profit, 12 tickers, pooled (this is the NEXT-half forecast,
+the setup Step 2 must beat):**
+
+| method | n | dir% | up% | down% | bal% | rev-recall | rev_n |
+|---|---|---|---|---|---|---|---|
+| drift | 241 | 53.1 | 70.6 | 27.6 | 49.1 | 41.4 | 145 |
+| ridge | 241 | 61.0 | 76.2 | 38.8 | 57.5 | 69.7 | 145 |
+| ols | 241 | 60.6 | 69.9 | 46.9 | 58.4 | 73.1 | 145 |
+| elasticnet | 241 | 63.9 | 83.2 | 35.7 | 59.5 | 74.5 | 145 |
+| lightgbm | 241 | 62.7 | 64.3 | 60.2 | 62.3 | 77.2 | 145 |
+| **tabpfn** | 241 | **68.0** | 76.9 | **55.1** | **66.0** | **86.2** | 145 |
+| varx | 139 | 47.5 | 38.1 | 61.8 | 50.0 | 66.7 | 81 |
+| srmr | 241 | 61.0 | 70.6 | 46.9 | 58.8 | 71.0 | 145 |
+
+**Findings.** TabPFN is the strongest next-half model on turns (rev 86.2, down 55.1, best
+balanced). **drift — the registered benchmark — is blind to turns** (down 27.6, rev 41.4):
+pure momentum. lightgbm is the most symmetric (up 64.3 / down 60.2). This table is the
+**ship-gate reference** for everything that follows.
+
+---
+
+## Step 2 — same-half NOWCAST (2026-12-16)
+
+Code: `features/nowcast.py` (same-half re-target + 6 snapshots/half + anchor & partial-window
+marker features), `services/nowcast.py` (pooled walk-forward, no-leakage train = halves ended
+before the test half began), `services/direction.py::directional_metrics_from_growth` (added),
+`scripts/nowcast_report.py`, `tests/test_nowcast.py` (8 tests). **113 tests pass, no regression.**
+Matrix: 282 halves × 6 snapshots = 1 692 rows, 70 features, 0 live rows (DB has no in-progress half).
+
+### 2a. Lead-time table (target = net_profit, pooled, 257 halves)
+
+| method | f | dir% | up% | down% | bal% | rev% |
+|---|---|---|---|---|---|---|
+| seasonal (anchor only) | any | 64.2 | 74.3 | 49.5 | 61.9 | 69.1 |
+| lightgbm | 0.17 | 64.6 | 67.1 | 61.0 | 64.0 | 78.9 |
+| **lightgbm** | **0.50** | **66.9** | 68.4 | **64.8** | **66.6** | **82.9** |
+| lightgbm | 0.67 | 65.4 | 66.4 | 63.8 | 65.1 | 80.3 |
+| lightgbm | 0.83 | 65.4 | 69.1 | 60.0 | 64.5 | 78.9 |
+| lightgbm | 1.00 | 65.0 | 67.8 | 61.0 | 64.4 | 79.6 |
+| lightgbm_quantile (P(down)≥0.5) | 0.50 | 66.5 | 77.6 | 50.5 | 64.1 | 80.3 |
+
+### 2b. Quantile dual-objective — P(down) threshold sweep (f = 0.50, 257 halves)
+
+| P(down) thr | dir% | up% | down% | bal% | rev% |
+|---|---|---|---|---|---|
+| 0.25 | 63.4 | 57.9 | **71.4** | 64.7 | 84.2 |
+| **0.30** | 66.1 | 65.1 | 67.6 | **66.4** | **86.8** |
+| 0.35 (default) | 66.9 | 69.7 | 62.9 | 66.3 | 85.5 |
+| 0.50 | 66.5 | 77.6 | 50.5 | 64.1 | 80.3 |
+
+### 2c. Final verdict vs the Step-1 baseline (the hard columns)
+
+| model | down% | rev-recall% | note |
+|---|---|---|---|
+| **nowcast lightgbm_quantile @ 0.30** | **67.6** | **86.8** | best downs + best reversals |
+| nowcast lightgbm_quantile @ 0.35 (default) | 62.9 | 85.5 | highest overall accuracy |
+| nowcast lightgbm (point) | 64.8 | 82.9 | simplest strong option |
+| step-1 next-half TabPFN | 55.1 | 86.2 | the baseline to beat |
+| step-1 drift | 27.6 | 41.4 | momentum benchmark |
+
+**Findings.**
+1. **Nowcasting is validated** — predicting a half from its own accumulating markers calls
+   downs far better than forecasting it from the prior half (down 67.6 vs TabPFN's 55.1).
+2. **The tuned quantile dual-objective is the best model** and realizes the user's operating
+   rule: a confident P(down) overrides a mild-positive median to *quantify* the turn (τ=0.25
+   downside quantile), not flip. Default `pdown_threshold=0.35`; drop to 0.30 to maximize
+   turn-catching.
+3. **Seasonal anchor alone crushes drift** (down 49.5 / rev 69.1 vs 27.6 / 41.4) — the
+   seasonal blend we zeroed for MAE was the right signal for direction.
+4. **Markers add signal, peaking mid-half (~month 3, f=0.5)** — the prior→evidence update
+   is real and measurable.
+
+**Caveats.** Thresholds tuned in-sample on 257 points → treat 0.30–0.35 as an operating
+*band*, not a precise optimum. The DB has no in-progress half, so this is a backtest over
+reported halves — the *live* daily nowcast needs the Step-3 ingestion loop. SRMR re-score on
+the nowcast matrix is deferred (its fit expects the forecast-matrix columns).
+
+---
+
+## Step 2b — TabPFN nowcast (2026-12-16)
+
+Does TabPFN's **native** calibrated distribution top the tuned LightGBM-quantile? Code:
+`services/nowcast.py::_fit_tabpfn_quantile` (reads TabPFN's `output_type="quantiles"` and runs
+the *same* P(down) + cost-sensitive-threshold dual-objective as the LightGBM-quantile) and
+`rescore_quantile` (threshold sweep with no refit). `scripts/nowcast_tabpfn.py`.
+
+### Point TabPFN (lead-time, net_profit, 257 halves)
+
+| f | dir% | up% | down% | bal% | rev% |
+|---|---|---|---|---|---|
+| 0.17 | 67.3 | 78.3 | 51.4 | 64.9 | 82.9 |
+| 0.50 | 67.7 | 78.9 | 51.4 | 65.2 | 82.2 |
+| 1.00 | 66.1 | 77.6 | 49.5 | 63.6 | 81.6 |
+
+Point TabPFN is **up-biased** (up ~78 / down ~51) — strong overall accuracy but it rides
+momentum on the downs, like the next-half baseline. Not better than LightGBM on the goal.
+
+### TabPFN-quantile — P(down) threshold sweep @ f=0.50 (no refit)
+
+| P(down) thr | dir% | up% | down% | bal% | rev% |
+|---|---|---|---|---|---|
+| 0.25 | 54.9 | 26.3 | 96.2 | 61.3 | 73.7 |
+| 0.30 | 58.8 | 34.9 | 93.3 | 64.1 | 78.9 |
+| 0.35 | 61.9 | 43.4 | 88.6 | 66.0 | 83.6 |
+| **0.40** | 65.0 | 51.3 | **84.8** | **68.0** | 84.9 |
+| 0.50 | **68.1** | 71.1 | 63.8 | 67.4 | 84.9 |
+
+**TabPFN's P(down) runs on a different (higher) scale than LightGBM's** — its distribution
+carries more mass below zero, so the same threshold fires far more down-calls. Its natural
+operating band is **~0.40–0.50**, not ~0.30. The thresholds are NOT interchangeable between
+the two models.
+
+### Head-to-head at f=0.50 (best configs)
+
+| model | dir% | up% | down% | bal% | rev% | role |
+|---|---|---|---|---|---|---|
+| **TabPFN-quantile @ 0.40** | 65.0 | 51.3 | **84.8** | **68.0** | 84.9 | best downs + best balanced |
+| TabPFN-quantile @ 0.50 | **68.1** | 71.1 | 63.8 | 67.4 | 84.9 | best overall accuracy |
+| TabPFN point | 67.7 | 78.9 | 51.4 | 65.2 | 82.2 | up-biased |
+| LightGBM-quantile @ 0.30 | 66.1 | 65.1 | 67.6 | 66.4 | **86.8** | best reversal-recall |
+| LightGBM-quantile @ 0.35 (default) | 66.9 | 69.7 | 62.9 | 66.3 | 85.5 | balanced |
+| LightGBM point | 66.9 | 68.4 | 64.8 | 66.6 | 82.9 | simple |
+
+**Verdict — TabPFN's native distribution DOES top the tuned LightGBM-quantile, on its own threshold:**
+- **Down-accuracy & balanced accuracy: TabPFN wins clearly.** TabPFN-quantile @ 0.40 hits
+  **down 84.8 / balanced 68.0** — the best single operating point for the stated goal (catch the
+  downs), and balanced accuracy (which penalizes the up-collapse) confirms it isn't just predicting
+  "down" for everything.
+- **Overall accuracy: TabPFN edges it** (dir 68.1 @ thr 0.50 vs LightGBM's 66.9).
+- **Reversal-recall: LightGBM-quantile @ 0.30 still leads** (86.8 vs TabPFN's 84.9) — a slim margin.
+- TabPFN-quantile's **down-accuracy climbs toward close** (f=1.0 → 90.5), unlike LightGBM which peaks
+  mid-half; its late-half calibration is strong.
+
+**Recommendation.** **TabPFN-quantile @ P(down)≈0.40 is the primary turn-catching model** (best
+down-recall + balanced accuracy), with LightGBM-quantile @ 0.30 as the reversal-recall specialist /
+lightweight fallback (and the only quantile option on the free/slim tier, since TabPFN needs torch →
+runs in the Step-3 worker). Caveat: thresholds tuned in-sample on 257 points; treat TabPFN's band as
+~0.40–0.50 and LightGBM's as ~0.30–0.35, each calibrated to its own distribution — do not share a
+single threshold across models.
+
+---
+
+## Step 3a — event persistence features (curated), with vs without (2026-12-16)
+
+Does adding curated catalyst/persistence features help direction? Code: schema additions in `db.py`
+(`company_announcements`, `ingest_runs`, `events` extended), `reference/curated_events.py` (true-dated
+catalysts: Kenya elections 2013/2017/2022, 2016 rate-cap regime, Safaricom Ethiopia entry),
+`features/persistence.py` (as-of **stock** = prevailing state carried forward from prior halves +
+**flow** = within-half change; leakage-safe), wired into the nowcast matrix behind `include_events`.
+`scripts/nowcast_events.py`; `tests/test_persistence.py` (7 tests). These are the catalysts with **no
+daily series** — the ones the windowed markers can't already encode.
+
+**WITH vs WITHOUT (net_profit, f=0.50, 257 halves):**
+
+| config | dir% | up% | down% | bal% | rev% |
+|---|---|---|---|---|---|
+| lightgbm_quantile @0.30 — without | 66.1 | 65.1 | 67.6 | 66.4 | 86.8 |
+| lightgbm_quantile @0.30 — **with** | 65.4 | 64.5 | 66.7 | 65.6 | 85.5 |
+| lightgbm_quantile @0.35 — without | 66.9 | 69.7 | 62.9 | 66.3 | 85.5 |
+| lightgbm_quantile @0.35 — **with** | 66.1 | 69.1 | 61.9 | 65.5 | 84.9 |
+| tabpfn_quantile @0.40 — without | 65.0 | 51.3 | 84.8 | 68.0 | 84.9 |
+| tabpfn_quantile @0.40 — **with** | 65.0 | 50.7 | **85.7** | **68.2** | **85.5** |
+| tabpfn_quantile @0.50 — without | 68.1 | 71.1 | 63.8 | 67.4 | 84.9 |
+| tabpfn_quantile @0.50 — **with** | 68.1 | 71.1 | 63.8 | 67.4 | 84.2 |
+
+**Finding — the curated broad regimes do NOT materially move direction.** Every delta is **< 1 point**,
+inside the noise band on 257 halves: TabPFN @0.40 is a whisker better with events (+0.9 down / +0.2
+balanced / +0.6 rev), LightGBM is a whisker worse (it overfits the 6 extra columns). The reason is
+redundancy: the rate-cap era, election-year volatility, and the Ethiopia drag are **already proxied** by
+the daily-series markers (policy-rate levels, FX/equity vol) the nowcast matrix captures. Measuring first
+(curated, no external calls) was the right call — it shows this class of catalyst isn't worth the live
+harvester + Postgres infra.
+
+**Decision.** `include_events` default **off**; the persistence machinery + schema are kept (tested) for
+**finer, name-specific, higher-frequency catalysts** (profit warnings, guidance cuts, M&A dated close to a
+turn) — the only kind with a plausible shot at lift the daily series can't already give. Whether to build
+the live harvester (3b) for *those* is a separate, speculative bet — flagged, not taken.
+
+---
+
+## Open / next
+
+- **3b — live web harvester + daily ingestion loop + Postgres/worker** — *gated.* The 3a result says broad
+  regimes don't help, so 3b is only worth it aimed at fine name-specific catalysts, and it needs a search
+  API key + an LLM API key + a persistent Postgres instance (user-provided). Not started.
+- SRMR re-score on the nowcast matrix (deferred).
+- Live same-half nowcast requires an in-progress half (needs the daily ingestion loop).

@@ -56,6 +56,10 @@ def backtest_series(ticker: str, target: str, method: str = "drift") -> dict:
     for row in series:
         row["label"] = half_year_label(ticker, str(row["period_end"]))
     result["series"] = series
+    # Direction-of-change metrics (turn-skill), incl. reversal-recall.
+    from abojani_insight.services.direction import directional_metrics
+
+    result["direction"] = directional_metrics(series)
     return result
 
 

@@ -102,6 +102,44 @@ SCHEMA_STATEMENTS = [
         decimals INTEGER
     )
     """,
+    # --- Phase 5 step 3: event harvester (see event_harvester.md) -------------
+    """
+    CREATE TABLE IF NOT EXISTS company_announcements (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        ticker TEXT NOT NULL,
+        announcement_type TEXT NOT NULL,
+        event_date TEXT NOT NULL,
+        effective_from TEXT,
+        effective_until TEXT,
+        tone TEXT,
+        magnitude REAL,
+        headline TEXT,
+        source_url TEXT,
+        source_name TEXT,
+        confidence REAL,
+        raw_excerpt TEXT,
+        content_hash TEXT,
+        ingest_run_id INTEGER,
+        ingested_at TEXT NOT NULL,
+        UNIQUE(ticker, announcement_type, event_date, content_hash)
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS ingest_runs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        source TEXT NOT NULL,
+        dataset TEXT,
+        query TEXT,
+        started_at TEXT NOT NULL,
+        finished_at TEXT,
+        status TEXT,
+        rows_in INTEGER,
+        rows_loaded INTEGER,
+        rows_rejected INTEGER,
+        checksum TEXT,
+        error TEXT
+    )
+    """,
 ]
 
 
@@ -110,6 +148,12 @@ SCHEMA_STATEMENTS = [
 # on existing tables must be applied explicitly.
 COLUMN_MIGRATIONS = [
     ("equities_prices_daily", "adj_vwap", "REAL"),
+    # Phase 5 step 3: event persistence (stock/flow) + provenance on `events`.
+    ("events", "magnitude", "REAL"),
+    ("events", "source_name", "TEXT"),
+    ("events", "confidence", "REAL"),
+    ("events", "effective_from", "TEXT"),
+    ("events", "effective_until", "TEXT"),
 ]
 
 

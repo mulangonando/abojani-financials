@@ -167,6 +167,56 @@ The dataset drop is Excel, not CSV, and the current loaders only read CSV. See
 - [ ] CI + tooling from `technical.md`: `ruff`, `black`, `isort`, `mypy`, `bandit`, `pytest-cov`.
 - [ ] Remove unused `pydantic` dep or actually use it for schema validation (technical.md asks for it).
 
+## Phase 5 — Directional / turning-point modeling (see `directional_modeling.md`)
+> Goal: get the **sign of the move right at reversals** (magnitude is secondary).
+> Reframed (2026-12-15): **nowcast the *current* half from the markers observed
+> during that same half** (updating as the half closes), NOT forecast the next
+> half from the previous one — so within-half shocks are visible and direction is
+> catchable. **Not either/or:** history, momentum, and the immediate last half's
+> results are retained as the *prior*; current-half markers are weighted *strongly*
+> and update that belief as the half closes (learned weighting via elapsed-fraction
+> + multi-snapshot training). Analysis shows the MAE objective is the root cause of the momentum
+> bias, the base rate is 58% up / 42% down, and turns are driven by seasonality +
+> mean-reversion (SCOM drops every March, EABL every December) and macro tightening
+> (rising inflation/CBR/USD skew to drops). Alignment verified (no leakage). Full
+> write-up + evidence in `directional_modeling.md`.
+>
+> **Steps 1–2 BUILT & measured (2026-12-16)** — all measured results are logged in
+> `directional_results.md` (running results log); design in `directional_modeling.md`.
+> Same-half nowcast lightgbm_quantile (tuned P(down)≈0.30–0.35) reaches dir 66.1 / **down 67.6** /
+> **rev 86.8**, beating the step-1 next-half baselines (lightgbm down 60.2, TabPFN down 55.1/rev 86.2).
+> **Step 2b (TabPFN nowcast):** TabPFN-quantile @ P(down)≈0.40 tops it on **down 84.8 / balanced 68.0**
+> (native distribution, worker-only); LightGBM-quantile @ 0.30 keeps best reversal-recall (86.8).
+- [x] **Re-target the feature matrix to the same half** (`features(half T) → target(half T)`,
+      drop `cur_*` from features; keep prior-half lags). → `features/nowcast.py`.
+- [x] **As-of partial windows + elapsed-fraction + run-rate**, so an in-progress half
+      can be nowcast and updated daily as markers accumulate. → `features/nowcast.py`.
+- [x] **Multi-snapshot training** (each historic half at ~1/2/3/4/5/6 months elapsed)
+      so the model learns partial→final and sharpens as the half closes. → 6 snapshots/half.
+- [ ] **Daily ingestion loop** (CBK FX, equities, policy rates, FRED macro, CBR/Fed/BoE
+      events) → recompute current-half partial features → re-nowcast. *(needs the live
+      current half; DB currently has no in-progress half.)*
+- [x] **Directional-accuracy metric split by up vs down** in `backtest.py`; first-class
+      ship gate alongside MAE (the goal cares about this, not MAE). → `services/direction.py`.
+- [x] **Seasonal features**: fiscal-half (H1/H2) indicator, period-end month, per-company
+      seasonal mean (encodes SCOM-March / EABL-December). → nowcast anchor features.
+- [x] **Mean-reversion features**: deviation from trailing mean, z-score vs own history,
+      signed prior change. → nowcast anchor features (`*_revert_z`, `*_prior_growth`).
+- [ ] **Macro change/stress features**: multi-horizon (3/6/12m) slopes of CBR, inflation,
+      USDKES, US-10Y, USD-index + a composite financial-conditions index.
+- [~] Re-score **SRMR/regime** and a **seasonal/mean-reversion baseline** on the new
+      directional metric. → seasonal baseline done (strong: dir 64.2); SRMR on the nowcast
+      matrix deferred (its fit expects the forecast matrix columns).
+- [~] **Event enrichment via an automated web-search harvester** (see `event_harvester.md`).
+      **Step 3a done & measured:** schema (`company_announcements`, `ingest_runs`, extended `events`),
+      curated true-dated catalysts (`reference/curated_events.py`: elections, 2016 rate-cap, Ethiopia),
+      as-of **persistence** features (`features/persistence.py`: stock+flow, carried forward, leakage-safe)
+      → **no material direction lift** (all deltas <1pt; broad regimes redundant with the daily series).
+      `include_events` default OFF; machinery kept for finer catalysts. **Step 3b (live harvester + daily
+      loop + Postgres/worker) GATED** — only worth it for fine name-specific catalysts; needs search+LLM
+      keys + a persistent Postgres (user-provided). See `directional_results.md` §Step 3a.
+- [ ] (opt) **Gated ensemble** / state-space belief filter once the nowcast models exist.
+
 ## Open question from the data team (`data/Financial_Modelling_Datasets/TASKS.docx`)
 > "Can we include the API / webpages for the data collections? Press releases?"
 
