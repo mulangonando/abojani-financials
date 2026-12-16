@@ -23,7 +23,8 @@ stays the deployed production state. Each tag below is a working, tested revert 
 |---|---|---|
 | `phase5-nowcast-backtested` | `2a795ab` | steps 1–3a: the validated backtested nowcast (120 tests) |
 | `phase5-live-loop` | `0dfa0d6` | + the live daily loop, no harvester (126 tests) |
-| `phase5-harvester-scaffold` | `a014f66` | + the inert harvester scaffold (137 tests) — latest feature checkpoint |
+| `phase5-harvester-scaffold` | `a014f66` | + the inert harvester scaffold (137 tests) |
+| `phase5-path-b-handoff` | `525093c` | + the Postgres belief handoff + `/nowcast/live` + cron blueprint (143 tests) — **latest** |
 | `main` | `6f6a0cd` | clean production (no Phase 5 code at all) |
 
 ```
@@ -289,3 +290,25 @@ flagged down (P(down) 0.77–0.81), EABL strong up — illustrative, markers sti
 
 **Gap to fully-live:** wire an NSE price feed (equities/indices) so those markers refresh too; schedule
 `refresh_daily.py` → `live_nowcast` daily.
+
+---
+
+## Path B (Render-native scheduled recompute → shared belief store) — BUILT (2026-12-16)
+
+Tag `phase5-path-b-handoff` (`525093c`), 143 tests. The live loop now runs **on Render without a
+redeploy**. The recompute (cron) and the web service sit on separate boxes that can't share a disk, so
+the daily belief is handed over through a store, scoped **deliberately narrow — only the live belief**:
+
+- `services/beliefs_store.py` — `save_beliefs`/`load_beliefs` pick the backend by env: **Postgres**
+  (lazy psycopg3, single-row `nowcast_cache` upsert) when `DATABASE_URL` is set, else the local
+  `data/nowcast_cache.json`. So Path A keeps working unchanged with no DB.
+- `build_nowcast_cache.py` writes through the store; `GET /nowcast/live` reads it (503 until the first
+  recompute lands) — the web tier only reads, **no torch**.
+- `Dockerfile` `ARG INSTALL_HEAVY` → the cron image installs the `heavy` group (torch/TabPFN); the
+  free-tier web image stays slim.
+- `render.yaml` carries a `type: cron` `abojani-nowcast-recompute` (Pro 4 GB, own weights disk, daily
+  06:30 UTC): `refresh_daily.py` then `build_nowcast_cache.py --method tabpfn_quantile --threshold 0.40`.
+
+**Out of scope by design:** the historical corpus stays shipped **read-only SQLite** (it is static). No
+full `db.py`→Postgres migration — that's only needed if the event harvester ever writes server-side to
+the main tables (`event_harvester.md`). Setup steps: `DEPLOY.md` → "Path B".
