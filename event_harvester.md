@@ -1,6 +1,28 @@
 # Event harvester — automated web-search catalyst ingestion (spec)
 
 > Status: **spec, pre-code** (2026-12-15). Companion to `directional_modeling.md`
+
+> **SCAFFOLD BUILT (2026-12-16).** The framework below is now coded and tested (11 tests),
+> **inert until keys + a backend are configured** (no network on import/run). What exists:
+> - `reference/watchlist.py` — WatchItem catalog (macro + 12 tickers), controlled vocab, source allowlist.
+> - `connectors/web_search.py` — pluggable `search()`; **null** backend default; `register_backend()` seam
+>   for Tavily/Brave/Bing (reads `ABOJANI_SEARCH_API_KEY`).
+> - `connectors/event_extractor.py` — injection-safe `SYSTEM_PROMPT` (fixed in code), strict-JSON
+>   `validate_candidates()` (controlled-vocab + date + source + confidence gate), pluggable LLM client
+>   (**null** default; `register_client()` seam for the Claude API, `ABOJANI_LLM_API_KEY`).
+> - `ingest/web_events.py` — `harvest()`: watchlist → search → allowlist → extract → as-of + confidence +
+>   content-hash dedup → upsert `company_announcements`/`events` + `ingest_runs`. Backends injectable (tested
+>   with fakes). Idempotent.
+> - `scripts/harvest_events.py` — CLI (runs inert today).
+> - Schema (`db.py`): `company_announcements`, `ingest_runs`, extended `events` — already live.
+>
+> **To go live (NOT done — needs user resources):** (1) register a real search backend + Claude-API client;
+> (2) set the 4 env keys; (3) migrate to Postgres + a Render worker (§"Where it runs"); (4) extend the
+> nowcast's event features to read the harvested `company_announcements` (today `features/persistence.py`
+> reads the curated seed). The step-3a measurement says aim it at **fine name-specific catalysts** (profit
+> warnings/guidance/M&A), since broad regimes gave no lift.
+
+
 > (Phase 5 nowcasting). Specifies a scheduled web-search feature that discovers
 > the macro/micro *catalysts* behind turning points, writes them to the DB as
 > structured events, and feeds the nowcast's event/stress features so the belief
