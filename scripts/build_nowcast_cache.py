@@ -58,9 +58,16 @@ def main() -> int:
             raise
 
     Path(args.out).write_text(json.dumps(payload, indent=2))
+    # Hand off to the shared store: Postgres when DATABASE_URL is set (cron → web),
+    # else the JSON we just wrote is itself the store (Path A).
+    from abojani_insight.services import beliefs_store
+    backend = "json"
+    if beliefs_store.postgres_enabled():
+        beliefs_store.save_to_postgres(payload)
+        backend = "postgres"
     n = sum(len(t["beliefs"]) for t in payload["targets"].values())
     print(f"wrote {args.out}  (method={method}, as_of={payload.get('as_of')}, "
-          f"{n} beliefs, stale={payload.get('stale_sources')})")
+          f"{n} beliefs, stale={payload.get('stale_sources')}, store={backend})")
     return 0
 
 

@@ -26,6 +26,7 @@ gunicorn = "^23.0"
 # PyTorch (~1-2 GB), and statsmodels (VARX/SRMR) + LightGBM add import weight
 # and memory-hungry fits. Local `poetry install` still gets all of them, so
 # every model works locally; the deployed app omits them and falls back.
+psycopg = {version = "^3.1", extras = ["binary"]}
 [tool.poetry.group.heavy.dependencies]
 tabpfn = "^10.3.0"
 statsmodels = "^0.15.0"

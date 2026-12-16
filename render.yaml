@@ -31,3 +31,44 @@ services:
       # Same-origin API calls from the SPA (no dev proxy in production).
       - key: VITE_API_BASE
         value: ""
+      # Phase 5 Path B: the shared belief store. When set, GET /nowcast/live reads
+      # the live belief from Postgres (written by the recompute cron below). Unset
+      # ⇒ it reads the local data/nowcast_cache.json instead (Path A). The web tier
+      # only READS — no torch here. Use a PERSISTENT managed PG (Neon/Supabase);
+      # Render's free PG expires.
+      - key: DATABASE_URL
+        sync: false
+
+  # Phase 5 Path B — daily nowcast recompute. Runs TabPFN on its own 4 GB box +
+  # weights disk, writes the belief to the shared Postgres (DATABASE_URL), then
+  # exits. Billed only for the minutes it runs. See DEPLOY.md → "Live nowcast via
+  # a scheduled recompute" for the one-time weights rsync.
+  - type: cron
+    name: abojani-nowcast-recompute
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    # 2 CPU / 4 GB is the floor for PyTorch. Confirm the exact plan slug for the
+    # 4 GB tier in the Render dashboard if this is rejected.
+    plan: pro
+    schedule: "30 6 * * *"          # daily 06:30 UTC
+    # Its own disk holds the 836 MB weights (rsync'd once, like the web service).
+    disk:
+      name: tabpfn-weights
+      mountPath: /var/tabpfn-weights
+      sizeGB: 2
+    dockerCommand: >
+      sh -c "poetry run python scripts/refresh_daily.py;
+      poetry run python scripts/build_nowcast_cache.py --method tabpfn_quantile --threshold 0.40"
+    envVars:
+      # Render exposes service env vars as Docker build args, so this flips the
+      # Dockerfile's INSTALL_HEAVY ARG → installs torch/TabPFN for this image only.
+      - key: INSTALL_HEAVY
+        value: "1"
+      - key: DATABASE_URL           # same PG the web service reads
+        sync: false
+      - key: ABOJANI_FRED_API_KEY   # for the numeric refresh
+        sync: false
+      - key: ABOJANI_TABPFN_WEIGHTS
+        value: /var/tabpfn-weights/tabpfn-v3.5-20260909.safetensors
+
+

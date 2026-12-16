@@ -85,6 +85,22 @@ def create_app() -> Flask:
             }
         )
 
+    @app.get("/nowcast/live")
+    def nowcast_live() -> Any:
+        """Serve the latest precomputed live nowcast belief (Phase 5, Path B).
+
+        Read-only: the belief is computed by the scheduled recompute
+        (`scripts/build_nowcast_cache.py`) and handed over via the shared store
+        (Postgres when DATABASE_URL is set, else the local JSON). The web tier only
+        reads — no model fitting, no torch. 503 until the first recompute lands.
+        """
+        from abojani_insight.services.beliefs_store import load_beliefs
+
+        payload = load_beliefs()
+        if not payload:
+            return jsonify({"error": "no live nowcast available yet; run the recompute"}), 503
+        return jsonify(payload)
+
     @app.post("/ingest/fx")
     def ingest_fx() -> Any:
         if "file" not in request.files:

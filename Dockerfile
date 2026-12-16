@@ -39,7 +39,11 @@ RUN apt-get update \
 # Dependency layer (cached until pyproject/lock change).
 COPY pyproject.toml poetry.lock README.md ./
 COPY src/ ./src/
-RUN poetry install --only main
+# INSTALL_HEAVY=1 includes the `heavy` group (torch/TabPFN/statsmodels/lightgbm) —
+# used by the nowcast-recompute cron job, which needs TabPFN. The web service keeps
+# the default (main only) so its image stays small and torch-free.
+ARG INSTALL_HEAVY=0
+RUN if [ "$INSTALL_HEAVY" = "1" ]; then poetry install --with heavy; else poetry install --only main; fi
 
 # The prebuilt read-only SQLite database, the prebuilt feature matrix + serving
 # cache (so the box never fits models or rebuilds the matrix at request time),

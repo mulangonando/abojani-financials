@@ -139,51 +139,39 @@ When you want the belief to refresh on Render itself without a redeploy. The **s
 store is Postgres** (a Render disk can't be shared; the free Render Postgres *expires*,
 so use a persistent **Neon**/**Supabase** free tier or paid Render PG).
 
-Prerequisites (one-time):
-- A managed Postgres; put its URL in `DATABASE_URL` on **both** services.
-- **Migration (not yet coded):** point `db.py` at `DATABASE_URL`, translate the
-  SQLite-isms (`INSERT OR IGNORE`→`ON CONFLICT DO NOTHING`, `AUTOINCREMENT`→`IDENTITY`),
-  and have `build_nowcast_cache.py` write the belief to a `nowcast_beliefs` table instead
-  of (or as well as) the JSON. This is the `event_harvester.md` §"Where it runs" item.
+**This path is now coded** — `render.yaml` carries both services, and the belief handoff
+lives in `services/beliefs_store.py`:
+- `build_nowcast_cache.py` calls `beliefs_store.save_beliefs(payload)` — Postgres (an
+  upsert into the single-row `nowcast_cache` table) when `DATABASE_URL` is set, else the
+  local `data/nowcast_cache.json`.
+- `GET /nowcast/live` calls `beliefs_store.load_beliefs()` — same selector, read-only, no
+  torch on the web tier. `503` until the first recompute lands.
+- The store is scoped **deliberately narrow: only the live belief** (and, later, the event
+  harvester) goes to Postgres. The bulk historical corpus stays the shipped read-only
+  SQLite — it is static, so a full `db.py`→Postgres migration is **intentionally out of
+  scope** here (that remains the `event_harvester.md` §"Where it runs" item if the harvester
+  ever needs server-side writes to the main tables).
 
 Steps:
-1. **Create the Cron Job service** in Render (**New → Cron Job**), same repo/Dockerfile.
-   Add this to `render.yaml` (the compute size is the 2 CPU / 4 GB "Pro" row — the floor
-   for torch; the job only runs minutes/day, billed for runtime):
-   ```yaml
-     - type: cron
-       name: abojani-nowcast-recompute
-       runtime: docker
-       dockerfilePath: ./Dockerfile
-       plan: pro                      # 2 CPU / 4 GB — needed for PyTorch
-       schedule: "30 6 * * *"         # daily 06:30 UTC
-       disk:                          # its OWN disk for the weights
-         name: tabpfn-weights
-         mountPath: /var/tabpfn-weights
-         sizeGB: 2
-       startCommand: >
-         poetry run python scripts/refresh_daily.py &&
-         poetry run python scripts/build_nowcast_cache.py --method tabpfn_quantile --threshold 0.40
-       envVars:
-         - key: DATABASE_URL        # shared with the web service
-           sync: false
-         - key: ABOJANI_FRED_API_KEY
-           sync: false
-         - key: ABOJANI_TABPFN_WEIGHTS
-           value: /var/tabpfn-weights/tabpfn-v3.5-20260909.safetensors
-   ```
-2. **Upload the weights to the cron job's disk** — same `rsync`-over-SSH step as the web
+1. **Provision a persistent managed Postgres** (Neon/Supabase free tier, or paid Render PG
+   — *not* Render's free PG, which expires). Copy its connection URL.
+2. **Apply the blueprint.** `render.yaml` already declares the `type: cron`
+   `abojani-nowcast-recompute` service (2 CPU / 4 GB "Pro" row — the floor for torch; billed
+   only for the minutes/day it runs) alongside the web service. Push to GitHub and
+   **New → Blueprint** (or let the existing blueprint re-sync). It runs
+   `scripts/refresh_daily.py` then `build_nowcast_cache.py --method tabpfn_quantile
+   --threshold 0.40` on its own box + weights disk, and `INSTALL_HEAVY=1` (exposed as a
+   Docker build arg) makes its image install the `heavy` Poetry group so TabPFN is present —
+   unlike the slim free-tier web image.
+3. **Upload the weights to the cron job's disk** — same `rsync`-over-SSH step as the web
    service (see "Upload the TabPFN weights" above), but target the cron job's SSH host.
-   The build image stays torch-equipped (install the `heavy` Poetry group in the
-   Dockerfile for this service), unlike the slim free-tier web image.
-3. **Point the web service at the same `DATABASE_URL`** and have its `/nowcast/live`
-   route read the `nowcast_beliefs` table. The web tier still needs **no** torch.
-4. **Keys:** `ABOJANI_FRED_API_KEY` and `DATABASE_URL` on the cron job; `DATABASE_URL`
-   (+ existing API keys) on the web service — all `sync: false`, set in the dashboard.
+4. **Set `DATABASE_URL` on BOTH services** (the cron that writes, the web that reads) to the
+   same URL, plus `ABOJANI_FRED_API_KEY` on the cron — all `sync: false`, set in the
+   dashboard. Leave `DATABASE_URL` unset to fall back to Path A's JSON with no code change.
 
 Result: the cron job wakes daily, refreshes the series, recomputes with TabPFN on its own
-4 GB box + weights disk, writes the belief to Postgres; the web service reads it instantly
-with no torch and no redeploy.
+4 GB box + weights disk, upserts the belief into Postgres; the web service's `/nowcast/live`
+reads it instantly with no torch and no redeploy.
 
 ## Which to run TabPFN on
 
