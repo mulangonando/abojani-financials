@@ -99,20 +99,21 @@ export function DriversChart({
 
 function TabPFNContext({ factors, palette }: { factors: Factor[]; palette: Palette }) {
   const shown = factors.filter((f) => f.value != null);
+  const MAX = 4;
+  const visible = shown.slice(0, MAX);
+  const more = shown.length - visible.length;
   return (
     <div>
       <p className="empty-note" style={{ textAlign: "left", marginBottom: 12 }}>
-        TabPFN has no fitted coefficients to rank. It is a pretrained transformer
-        that works by in-context learning: at prediction time it reads the past
-        half-years as examples and infers the relationship on the spot, so there
-        are no per-feature weights. The inputs below are the context it reads as
-        indicators.
+        This AI Tabular Foundation Model infers relationships from past data, so
+        it has no per-feature weights to rank. A few of the indicators it
+        considers:
       </p>
-      {shown.length === 0 ? (
+      {visible.length === 0 ? (
         <Empty note="No context features are available for this period." />
       ) : (
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-          {shown.map((f) => (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+          {visible.map((f) => (
             <span
               key={f.key}
               style={{
@@ -133,6 +134,11 @@ function TabPFNContext({ factors, palette }: { factors: Factor[]; palette: Palet
               </span>
             </span>
           ))}
+          {more > 0 && (
+            <span style={{ color: palette.textSecondary, fontSize: 12 }}>
+              +{more} more feature{more === 1 ? "" : "s"}
+            </span>
+          )}
         </div>
       )}
     </div>
