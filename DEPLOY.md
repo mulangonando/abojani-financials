@@ -183,3 +183,85 @@ reads it instantly with no torch and no redeploy.
 - **Skip TabPFN** and the whole weights/disk/4 GB question disappears: `lightgbm_quantile`
   (no torch) runs anywhere and was the reversal-recall leader (86.8); TabPFN's edge is
   down-accuracy (84.8). `build_nowcast_cache.py` already falls back to it.
+
+---
+
+# Render + Neon — the live-nowcast dual setup
+
+The live nowcast's belief store is **Neon Postgres**. `services/beliefs_store.py` picks the
+backend by env: **Postgres when `DATABASE_URL` is set, else a local JSON file**. In
+production the store is Neon, and Render's **web service always reads it** via
+`GET /nowcast/live`. The "dual" part is only **where the daily recompute runs** — locally
+(Shape 1) or on a Render cron (Shape 2). Both write to the *same* Neon table, so they can
+even coexist (seed locally now, move to the cron later) with no code change.
+
+## Shared pieces (both shapes)
+
+- **Neon project:** `still-hall-72194565` (org `org-rough-fog-51175104`) — a *persistent*
+  managed Postgres (not Render's free PG, which expires). Project/org IDs are identifiers,
+  not secrets.
+- **Belief table:** a single-row `nowcast_cache` (created on first write). **Only the live
+  belief** goes to Neon; the historical corpus stays the shipped read-only SQLite.
+- **Connection string** (pooled/PgBouncer endpoint — fine for the store's single
+  INSERT/SELECT). Never commit it; `.env` is gitignored:
+  ```bash
+  neon connection-string --project-id still-hall-72194565 --pooled
+  ```
+- **Neon local tooling:** the `neon`/`neonctl` CLI (v9.19.3). `neon skills` needs Node
+  ≥ 22.20 — the default `/usr/local/bin/node` is 22.16, so prefix
+  `PATH="/opt/homebrew/bin:$PATH"` (Homebrew node 26) for skills commands. The Neon **MCP**
+  is registered in project `.mcp.json` (`https://mcp.neon.tech/mcp`, OAuth on first use —
+  **no API key stored**).
+- **Prerequisite:** the Phase 5 code (`/nowcast/live` + `beliefs_store`, and for Shape 2 the
+  `cron` block in `render.yaml`) must be on **`main`** — Render deploys from GitHub `main`.
+  A Blueprint sync does nothing while that code is only on the `phase5-nowcast` branch.
+
+## Shape 1 — local recompute → Neon (recommended; no paid cron, no weights upload)
+
+The recompute runs on your machine (where the TabPFN weights already live) and writes the
+belief straight to Neon; the Render web tier just reads it.
+
+1. `DATABASE_URL` → your **local `.env`** (via the connection-string command) **and** the
+   **Render web service**.
+2. Recompute whenever you want it fresh (automate with a local cron if desired):
+   ```bash
+   export ABOJANI_TABPFN_WEIGHTS="$PWD/pretrained_weights/TabPFN/tabpfn-v3.5-20260909.safetensors"
+   env -u VIRTUAL_ENV poetry run python scripts/refresh_daily.py
+   env -u VIRTUAL_ENV poetry run python scripts/build_nowcast_cache.py --method tabpfn_quantile --threshold 0.40
+   ```
+   With `DATABASE_URL` set, `build_nowcast_cache` upserts to Neon (prints `store=postgres`).
+3. The `cron` block in `render.yaml` can be **removed** for this shape so the Blueprint
+   doesn't spin up the paid service.
+
+## Shape 2 — Render-native cron → Neon (⚠️ not viable as-is; see note)
+
+> **Render Cron Jobs do not support persistent disks**, so the 835 MB TabPFN weights
+> can't live on a cron box — the `cron + disk` blueprint is rejected with *"disks not
+> supported for cron jobs"*. A Render-native recompute would instead need a **Background
+> Worker** (disks *are* allowed there) running its own scheduler, or fetching the weights
+> at runtime. Since **Shape 1 already works**, the cron was removed from `render.yaml`;
+> this section is kept only as a record of why.
+
+## Env-var matrix
+
+| Var | local `.env` | Render web | Render cron (Shape 2) |
+|---|---|---|---|
+| `DATABASE_URL` (Neon pooled) | Shape 1 | ✅ both shapes | ✅ |
+| `ABOJANI_API_KEY` / `VITE_API_KEY` | — | ✅ | — |
+| `ABOJANI_FRED_API_KEY` | Shape 1 | — | ✅ |
+| `ABOJANI_ALPHAVANTAGE_API_KEY` | Shape 1 | — | ✅ |
+| `ABOJANI_TABPFN_WEIGHTS` | Shape 1 (local path) | — | ✅ (disk path) |
+
+All Render secrets are `sync: false` (set in the dashboard). The FX precedence
+**CBK → Yahoo → Alpha Vantage** needs the FRED + Alpha Vantage keys *wherever the recompute
+runs* — local `.env` for Shape 1, the cron for Shape 2.
+
+## Verify
+
+```bash
+# which backend is active?
+env -u VIRTUAL_ENV poetry run python -c "from dotenv import load_dotenv; load_dotenv(); from abojani_insight.services import beliefs_store; print('postgres:', beliefs_store.postgres_enabled())"
+
+# live belief served? (503 until the first recompute lands)
+curl -H "X-API-Key: <ABOJANI_API_KEY>" https://abojani-insight.onrender.com/nowcast/live
+```

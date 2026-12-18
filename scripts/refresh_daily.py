@@ -83,6 +83,8 @@ def _refresh_fred() -> int:
 
 
 def main() -> int:
+    from dotenv import load_dotenv
+    load_dotenv()  # read .env locally (FX/FRED keys, DATABASE_URL); no-op on Render
     from abojani_insight.db import get_conn, init_db
     from abojani_insight.features.half_year import clear_feature_cache
 

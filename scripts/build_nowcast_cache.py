@@ -39,6 +39,8 @@ def _compute(method: str, threshold: float) -> dict:
 
 
 def main() -> int:
+    from dotenv import load_dotenv
+    load_dotenv()  # read .env locally (keys, DATABASE_URL); no-op on Render's real env
     ap = argparse.ArgumentParser()
     ap.add_argument("--method", default="tabpfn_quantile")
     ap.add_argument("--threshold", type=float, default=0.40)

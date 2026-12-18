@@ -39,36 +39,14 @@ services:
       - key: DATABASE_URL
         sync: false
 
-  # Phase 5 Path B — daily nowcast recompute. Runs TabPFN on its own 4 GB box +
-  # weights disk, writes the belief to the shared Postgres (DATABASE_URL), then
-  # exits. Billed only for the minutes it runs. See DEPLOY.md → "Live nowcast via
-  # a scheduled recompute" for the one-time weights rsync.
-  - type: cron
-    name: abojani-nowcast-recompute
-    runtime: docker
-    dockerfilePath: ./Dockerfile
-    # 2 CPU / 4 GB is the floor for PyTorch. Confirm the exact plan slug for the
-    # 4 GB tier in the Render dashboard if this is rejected.
-    plan: pro
-    schedule: "30 6 * * *"          # daily 06:30 UTC
-    # Its own disk holds the 836 MB weights (rsync'd once, like the web service).
-    disk:
-      name: tabpfn-weights
-      mountPath: /var/tabpfn-weights
-      sizeGB: 2
-    dockerCommand: >
-      sh -c "poetry run python scripts/refresh_daily.py;
-      poetry run python scripts/build_nowcast_cache.py --method tabpfn_quantile --threshold 0.40"
-    envVars:
-      # Render exposes service env vars as Docker build args, so this flips the
-      # Dockerfile's INSTALL_HEAVY ARG → installs torch/TabPFN for this image only.
-      - key: INSTALL_HEAVY
-        value: "1"
-      - key: DATABASE_URL           # same PG the web service reads
-        sync: false
-      - key: ABOJANI_FRED_API_KEY   # for the numeric refresh
-        sync: false
-      - key: ABOJANI_TABPFN_WEIGHTS
-        value: /var/tabpfn-weights/tabpfn-v3.5-20260909.safetensors
+# Note on the live TabPFN nowcast: it is NOT recomputed on Render. Render Cron
+# Jobs don't support persistent disks, so the 835 MB TabPFN weights can't live on
+# a cron box — the earlier "Path B cron" design is invalid here. Instead we use the
+# simpler shape (DEPLOY.md → "Render + Neon dual setup", Shape 1): the recompute
+# runs locally where the weights already are and writes the belief to Neon
+# (DATABASE_URL above); this web service only READS it via GET /nowcast/live.
+# A fully Render-native recompute would need a Background Worker (disks are allowed
+# there) + its own scheduler, or fetching the weights at runtime — not set up here.
+
 
 
