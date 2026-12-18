@@ -97,6 +97,8 @@ select, button.toggle {
   font: inherit; padding: 6px 10px; border-radius: 8px;
   border: 1px solid var(--border); background: var(--surface-1); color: inherit; cursor: pointer;
 }
+/* Wide enough for the longest model label: "AI: Tabular Foundation Model". */
+select.model-select { min-width: 250px; }
 button.link { background: none; border: none; color: var(--text-secondary);
   cursor: pointer; font: inherit; padding: 0; }
 button.link:hover { color: var(--text-primary); }

@@ -12,8 +12,11 @@ import { FactorsPanel } from "../components/FactorsPanel";
 
 // Preferred display order; the dropdown only shows the ones the backend reports
 // as installed (a slim deploy omits lightgbm/tabpfn/srmr/varx).
-// repeat_last omitted from the dashboard (kept in the cache; see ModelComparisonTable).
-const SELECTABLE = ["ridge", "lightgbm", "tabpfn", "ols", "elasticnet", "drift", "srmr", "varx"];
+// Ordered by performance (avg direction accuracy + MAE across all tickers, from
+// the serving cache): TabPFN is the strongest and the default; LightGBM has the
+// lowest error after it; the rest follow by direction accuracy. repeat_last
+// omitted from the dashboard (kept in the cache; see ModelComparisonTable).
+const SELECTABLE = ["tabpfn", "lightgbm", "elasticnet", "ridge", "ols", "srmr", "drift", "varx"];
 
 export function Ticker({
   ticker,
@@ -26,7 +29,7 @@ export function Ticker({
   name: string;
   palette: Palette;
 }) {
-  const [method, setMethod] = useState("ridge");
+  const [method, setMethod] = useState("tabpfn");
 
   // Independent fetches so one failing request can't blank the whole page
   // (e.g. a slow /backtest shouldn't hide history, drivers, or factors).
@@ -60,7 +63,7 @@ export function Ticker({
         <span className="caption" style={{ margin: 0 }}>{name} · {target.replace("_", " ")}</span>
         <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 8 }}>
           <span className="caption" style={{ margin: 0 }}>Model</span>
-          <select value={method} onChange={(e) => setMethod(e.target.value)}>
+          <select className="model-select" value={method} onChange={(e) => setMethod(e.target.value)}>
             {options.map((m) => (
               <option key={m} value={m}>{methodName(m)}</option>
             ))}

@@ -2,9 +2,11 @@ import type { CompareResponse, Forecast } from "../types";
 import { isError } from "../types";
 import { fmtKES, methodName } from "../format";
 
-// repeat_last is intentionally omitted from the dashboard comparison (still
+// Ordered by performance (avg direction accuracy + MAE across all tickers):
+// TabPFN strongest, then LightGBM (lowest error after it), rest by direction
+// accuracy. repeat_last is omitted from the dashboard comparison (still
 // precomputed in the serving cache, so it can be re-surfaced as text later).
-const ORDER = ["drift", "ridge", "lightgbm", "tabpfn", "ols", "elasticnet", "srmr", "varx"];
+const ORDER = ["tabpfn", "lightgbm", "elasticnet", "ridge", "ols", "srmr", "drift", "varx"];
 
 export function ModelComparisonTable({
   compare,

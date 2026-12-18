@@ -331,6 +331,20 @@ def create_app() -> Flask:
             method = request.args.get("method", "auto")
             if not ticker:
                 return jsonify({"error": "ticker is required"}), 400
+            # Serve a precomputed method from the compare cache when available, so
+            # the torch-free deploy can return tabpfn/lightgbm/srmr/varx (which it
+            # can't fit live). Falls through to a live fit for "auto" / cache miss.
+            cached = serving_cache.get(serving_cache.compare_key(ticker, target))
+            if cached is not None:
+                entry = cached.get("methods", {}).get(method)
+                if isinstance(entry, dict) and "error" not in entry:
+                    return jsonify(
+                        {
+                            **forecast_metadata(),
+                            "scope": "financials",
+                            "forecast": {ticker.upper(): entry},
+                        }
+                    )
             result = financials_forecast(ticker, target, method=method)
             return jsonify(
                 {
@@ -393,12 +407,16 @@ def create_app() -> Flask:
 
     @app.get("/meta/catalog")
     def meta_catalog() -> Any:
+        # Methods usable in this environment, plus any the shipped serving cache
+        # can serve (so the torch-free deploy still offers tabpfn/lightgbm/etc.).
+        methods = available_methods()
+        methods = methods + [m for m in serving_cache.cache_methods() if m not in methods]
         return jsonify(
             {
                 **forecast_metadata(),
                 "tickers": forecastable_tickers(),
                 "targets": supported_targets(),
-                "methods": available_methods(),
+                "methods": methods,
                 "ticker_targets": modelable_targets_by_ticker(),
             }
         )

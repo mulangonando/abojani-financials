@@ -83,6 +83,17 @@ def get(key: str):
     return _STATE["data"].get(key)
 
 
+def cache_methods() -> tuple:
+    """Methods the shipped cache can serve regardless of installed libraries.
+
+    When a fresh cache is present the torch-free deploy can still serve
+    tabpfn/lightgbm/srmr/varx (precomputed), so the dashboard offers them.
+    Empty when the cache is stale or absent (then only live methods apply).
+    """
+    _load()
+    return DEPLOY_METHODS if _STATE["fresh"] else ()
+
+
 def save(data: dict, fingerprint) -> Path:
     pd.to_pickle({"fingerprint": fingerprint, "data": data}, _PICKLE)
     return _PICKLE
