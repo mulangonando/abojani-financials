@@ -6,7 +6,10 @@ the rest) and recorded in ``ingest_runs``. Run on a daily schedule (cron), then 
 ``scripts/live_nowcast.py`` (or hit the live endpoint).
 
 Refreshable here:
-  * FX           — CBK forex page (no key).                `connectors/cbk_fx`
+  * FX           — precedence **CBK → Yahoo → Alpha Vantage** (INSERT OR IGNORE by order):
+                     - CBK forex page (no key), authoritative.      `connectors/cbk_fx`
+                     - Yahoo closes, calibrated, fill CBK's gaps.    `connectors/yahoo_fx`
+                     - Alpha Vantage (key), live tertiary gap-fill.  `connectors/alpha_vantage_fx`
   * Global macro — FRED (needs ABOJANI_FRED_API_KEY).      `connectors/fred`
   * KE policy    — ECB/IMF SDMX (needs ABOJANI_*_SERIES_KEY). `connectors/policy_rates`
 
@@ -43,6 +46,25 @@ def _refresh_fx() -> int:
     return ingest_fx_rates([FxRate(**r) for r in fetch_cbk_fx_rates()])
 
 
+def _refresh_fx_yahoo() -> int:
+    # Fallback FX: CBK sits behind a Sucuri WAF that requests can't pass (worse from a
+    # datacenter IP). Yahoo closes, calibrated to CBK-equivalent levels, fill any date
+    # CBK didn't — fx_rates_daily is UNIQUE(pair,date) INSERT OR IGNORE, so a real CBK
+    # value always wins. See connectors/yahoo_fx for the validation.
+    from abojani_insight.connectors.yahoo_fx import fetch_yahoo_fx_rates
+    from abojani_insight.ingest.fx import FxRate, ingest_fx_rates
+    return ingest_fx_rates([FxRate(**r) for r in fetch_yahoo_fx_rates()])
+
+
+def _refresh_fx_av() -> int:
+    # Live tertiary FX: Alpha Vantage (key-based, datacenter-reliable). Short history, so
+    # only fills recent dates CBK *and* Yahoo both missed. Needs ABOJANI_ALPHAVANTAGE_API_KEY.
+    # Precedence CBK → Yahoo → AV is set by this function running last + INSERT OR IGNORE.
+    from abojani_insight.connectors.alpha_vantage_fx import fetch_av_fx_rates
+    from abojani_insight.ingest.fx import FxRate, ingest_fx_rates
+    return ingest_fx_rates([FxRate(**r) for r in fetch_av_fx_rates()])
+
+
 def _refresh_fred() -> int:
     key = os.getenv("ABOJANI_FRED_API_KEY")
     if not key:
@@ -65,7 +87,12 @@ def main() -> int:
     from abojani_insight.features.half_year import clear_feature_cache
 
     init_db()
-    sources = [("fx_cbk", _refresh_fx), ("global_macro_fred", _refresh_fred)]
+    sources = [
+        ("fx_cbk", _refresh_fx),
+        ("fx_yahoo_fallback", _refresh_fx_yahoo),
+        ("fx_alphavantage_live", _refresh_fx_av),
+        ("global_macro_fred", _refresh_fred),
+    ]
     print(f"{'source':20} {'status':8} {'loaded':>7}")
     print("-" * 40)
     with get_conn() as conn:

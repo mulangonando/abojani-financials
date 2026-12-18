@@ -312,3 +312,61 @@ the daily belief is handed over through a store, scoped **deliberately narrow �
 **Out of scope by design:** the historical corpus stays shipped **read-only SQLite** (it is static). No
 full `db.py`→Postgres migration — that's only needed if the event harvester ever writes server-side to
 the main tables (`event_harvester.md`). Setup steps: `DEPLOY.md` → "Path B".
+
+---
+
+## Live FX source — CBK blocked, Yahoo fallback validated & wired (2026-12-17)
+
+**Problem:** `refresh_daily.py`'s FX step (`connectors/cbk_fx`) stopped working. Two causes, fixed in order:
+1. **`html5lib` missing** — `pd.read_html` needs the bs4/html5lib parser for the CBK page. Added `html5lib`
+   + `beautifulsoup4` as **main** deps (so the slim web image and heavy cron image both get them).
+2. **CBK is behind a Sucuri CloudProxy WAF** (`Server: Sucuri/Cloudproxy`). Every dynamic path (`/forex/`,
+   `/wp-json/`, `/wp-admin/admin-ajax.php`, `/rate/`) returns a 307 JS challenge; only static files
+   (`/feed/`, `/robots.txt`) pass — **no JSON/CSV endpoint exists outside the wall.** The challenge *is*
+   decodable (built a generic solver for the `sucuri_cloudproxy_uuid_…` cookie), but the WAF **ping-pongs the
+   expected token** each request so a `requests` solve-loop never converges — and it's worse from a
+   **datacenter IP (the Render cron)**. So CBK scraping is a dead end for the automated pipeline, by any method
+   (headless browser included).
+
+**Decision (user): adopt an alternative FX source only if it is empirically consistent with the historical
+CBK indicative rates; else leave FX stale (like NSE).** Validated **Yahoo Finance `*=X` daily closes** against
+our entire CBK history (~2,100 overlapping days, 2016–2026):
+
+| pair | level corr | 2022+ gap (Yahoo vs CBK) | std | CBK ≈ Yahoo × |
+|---|---|---|---|---|
+| USDKES | 0.9992 | −0.66% | 0.52 | **1.00668** |
+| EURKES | 0.9986 | −1.22% | 0.71 | 1.01240 |
+| GBPKES | 0.9986 | −1.23% | 0.74 | 1.01254 |
+| JPYKES | — | Yahoo has no `JPYKES=X` | — | (left stale) |
+
+The gap is a **stable, same-sign, tight-scatter bias** (Yahoo market rate just below CBK indicative) that
+day-to-day *moves* don't feel (near-1.0 correlation). It **passes the consistency bar**, so Yahoo is adopted
+as a calibrated fallback: `connectors/yahoo_fx.py` fetches the v8 chart JSON (retry + query1/query2 host
+fallback), multiplies by the per-pair 2022+ factor → **CBK-equivalent level**, writes `source="yahoo"`. Because
+`fx_rates_daily` is `UNIQUE(pair,date)` + `INSERT OR IGNORE`, Yahoo rows **only fill dates CBK didn't** — a real
+CBK value always wins. Wired into `refresh_daily.py` as `fx_yahoo_fallback` (runs after `fx_cbk`).
+`tests/test_yahoo_fx.py` (7, network-free via a mocked payload). **150 tests pass.** JPY/KES stays stale when
+CBK is down (minor — the nowcast centers on USD/KES). Revisit the factors if CBK becomes reachable again.
+
+---
+
+## FX precedence finalized — CBK → Yahoo → Alpha Vantage (2026-12-18)
+
+Added a **key-based tertiary** FX source for datacenter reliability (Yahoo's public endpoint
+throttles automated IPs, a risk on the Render cron). Validated **Alpha Vantage `FX_DAILY`**
+against CBK (`scripts/validate_fx_source.py`): its **level** matches CBK to **−0.16% (std
+0.10%)** — tighter than Yahoo — BUT AV free history is only ~1.5 yr (2025-06→2026-12) and
+that window is near-flat (CBK 128.9–130.1), so daily *dynamics* can't be validated (returns
+corr ≈ 0 there — uninformative, not damning). So AV is **level-validated only** and used
+strictly as the **live tertiary** gap-filler; the deep history stays CBK.
+
+**Final source precedence (user's design): CBK → Yahoo → Alpha Vantage**, enforced purely by
+insertion order into `fx_rates_daily` (`UNIQUE(pair,date)` + `INSERT OR IGNORE`) in
+`refresh_daily.py`:
+1. **CBK** (`connectors/cbk_fx`) — authoritative history, never overwritten (currently WAF-blocked).
+2. **Yahoo** (`connectors/yahoo_fx`) — fills any date CBK missed; full-regime-validated (corr 0.999 / ~2,100 days), calibrated ×~1.007.
+3. **Alpha Vantage** (`connectors/alpha_vantage_fx`) — fills what's still missing (recent/live only); key-based & datacenter-reliable; calibrated ×~1.0016 (USDKES 1.00156 / EURKES 1.00174 / GBPKES 1.00173).
+
+`scripts/validate_fx_source.py` added (reusable source-vs-CBK check). `tests/test_alpha_vantage_fx.py`
+(7) + `tests/test_yahoo_fx.py` (7), all network-free. Key: `ABOJANI_ALPHAVANTAGE_API_KEY` (env only,
+never logged). JPY/KES still stale when CBK is down (Yahoo lacks it; AV majors only).
