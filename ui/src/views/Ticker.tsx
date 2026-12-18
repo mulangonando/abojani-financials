@@ -12,7 +12,8 @@ import { FactorsPanel } from "../components/FactorsPanel";
 
 // Preferred display order; the dropdown only shows the ones the backend reports
 // as installed (a slim deploy omits lightgbm/tabpfn/srmr/varx).
-const SELECTABLE = ["ridge", "lightgbm", "tabpfn", "ols", "elasticnet", "drift", "srmr", "varx", "repeat_last"];
+// repeat_last omitted from the dashboard (kept in the cache; see ModelComparisonTable).
+const SELECTABLE = ["ridge", "lightgbm", "tabpfn", "ols", "elasticnet", "drift", "srmr", "varx"];
 
 export function Ticker({
   ticker,

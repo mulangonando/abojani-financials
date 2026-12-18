@@ -42,23 +42,23 @@ export function periodLabel(p: { label?: string; period_end: string }): string {
 export function methodName(label: string): string {
   const base = label.split(" ")[0].replace("baseline_", "");
   const map: Record<string, string> = {
-    drift: "Drift",
+    drift: "Drift (benchmark)",
     repeat_last: "Repeat-last",
     repeat: "Repeat-last",
-    ridge: "Ridge",
-    ridge_window_growth: "Ridge",
-    elasticnet: "ElasticNet",
-    elasticnet_window_growth: "ElasticNet",
-    ols: "OLS",
-    ols_window_growth: "OLS",
+    ridge: "Ridge Regression",
+    ridge_window_growth: "Ridge Regression",
+    elasticnet: "Elastic Net",
+    elasticnet_window_growth: "Elastic Net",
+    ols: "Linear Regression (OLS)",
+    ols_window_growth: "Linear Regression (OLS)",
     lightgbm: "LightGBM",
     lightgbm_window_growth: "LightGBM",
-    tabpfn: "TabPFN",
-    tabpfn_window_growth: "TabPFN",
-    srmr: "Shared-regime",
-    srmr_shared_regime: "Shared-regime",
-    varx: "VARX",
-    varx_ar1_fx: "VARX",
+    tabpfn: "Tabular Foundation Model",
+    tabpfn_window_growth: "Tabular Foundation Model",
+    srmr: "Shared-Regime Regression",
+    srmr_shared_regime: "Shared-Regime Regression",
+    varx: "Vector Autoregression",
+    varx_ar1_fx: "Vector Autoregression",
   };
   return map[base] ?? base;
 }

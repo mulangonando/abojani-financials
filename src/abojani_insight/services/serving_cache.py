@@ -18,8 +18,23 @@ from pathlib import Path
 
 import pandas as pd
 
-# The slim deploy offers exactly these; precompute their heavy responses.
-DEPLOY_METHODS = ("drift", "repeat_last", "ridge", "ols", "elasticnet")
+# Every model the dashboard serves. These are PRECOMPUTED locally (where the
+# heavy libs — torch/TabPFN/LightGBM/statsmodels — and the TabPFN weights live)
+# by scripts/build_serving_cache.py and shipped in data/serving_cache.pkl. The
+# deployed web box only READS this pickle, so the slim/free image (no torch)
+# still serves tabpfn/lightgbm/srmr/varx — the heavy models are never fitted at
+# request time on the server. Rebuild the cache after any data reload.
+DEPLOY_METHODS = (
+    "drift",
+    "repeat_last",
+    "ridge",
+    "elasticnet",
+    "ols",
+    "lightgbm",
+    "tabpfn",
+    "srmr",
+    "varx",
+)
 
 _PICKLE = Path(__file__).resolve().parents[3] / "data" / "serving_cache.pkl"
 _STATE: dict = {"loaded": False, "fresh": None, "fingerprint": None, "data": {}}

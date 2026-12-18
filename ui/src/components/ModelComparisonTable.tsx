@@ -2,7 +2,9 @@ import type { CompareResponse, Forecast } from "../types";
 import { isError } from "../types";
 import { fmtKES, methodName } from "../format";
 
-const ORDER = ["drift", "ridge", "lightgbm", "tabpfn", "ols", "elasticnet", "srmr", "varx", "repeat_last"];
+// repeat_last is intentionally omitted from the dashboard comparison (still
+// precomputed in the serving cache, so it can be re-surfaced as text later).
+const ORDER = ["drift", "ridge", "lightgbm", "tabpfn", "ols", "elasticnet", "srmr", "varx"];
 
 export function ModelComparisonTable({
   compare,

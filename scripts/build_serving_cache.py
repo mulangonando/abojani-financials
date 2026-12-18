@@ -43,9 +43,11 @@ def main() -> None:
             r = client.get(f"/forecast/compare?ticker={tk}&target={target}", headers=headers)
             if r.status_code == 200:
                 payload = r.get_json()
-                # Built locally with all models installed; restrict the cached
-                # table to the methods the slim deploy also offers, so every row
-                # the deploy shows is one it can also backtest (from cache).
+                # Keep exactly the methods we precompute backtests for above
+                # (serving_cache.DEPLOY_METHODS), so every row the dashboard
+                # shows is one it can also backtest from the cache. All models
+                # are computed here locally (heavy libs + TabPFN weights present)
+                # and served by the torch-free deploy as static reads.
                 payload["methods"] = {
                     m: payload["methods"][m]
                     for m in serving_cache.DEPLOY_METHODS
