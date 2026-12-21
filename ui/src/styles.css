@@ -68,6 +68,10 @@ body {
 .ticker-card .name { color: var(--text-secondary); font-size: 12px;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ticker-card .point { font-size: 20px; font-weight: 600; margin-top: 4px; }
+.ticker-card .ov-period { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
+.ticker-card .ov-label { font-size: 10px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em; }
+.ticker-card .ov-figure { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.ticker-card .ov-value { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 .badge {
   display: inline-flex; align-items: center; gap: 4px; font-size: 11px;
