@@ -4,7 +4,7 @@ import { useAsync } from "../hooks";
 import type { Palette } from "../theme";
 import { methodName } from "../format";
 import { Card, ErrorState, Loading } from "../components/ui";
-import { HistoryForecastChart } from "../components/HistoryForecastChart";
+import { ForecastSummary } from "../components/ForecastSummary";
 import { DriversChart } from "../components/DriversChart";
 import { BacktestTrackRecord } from "../components/BacktestTrackRecord";
 import { ModelComparisonTable } from "../components/ModelComparisonTable";
@@ -72,10 +72,10 @@ export function Ticker({
       </div>
 
       <div className="grid detail-layout">
-        <Card title="History & forecast" caption={`Past half-year ${target.replace("_", " ")} with the ${methodName(method)} forecast and its interval`}>
-          {histA.loading || forecastA.loading ? <Loading what="forecast" /> :
+        <Card title="History & forecast" caption="Last released result vs the Drift benchmark and the AI model — toggle half-year or full-year">
+          {histA.loading || compareA.loading ? <Loading what="forecast" /> :
             histA.error ? <ErrorState error={histA.error} /> :
-            <HistoryForecastChart history={histA.data!.history} forecast={forecastA.data ?? null} palette={palette} />}
+            <ForecastSummary history={histA.data!.history} compare={compareA.data ?? null} palette={palette} />}
         </Card>
 
         <Card title="Top Drivers" caption={`What moves the ${methodName(method)} forecast`}>
