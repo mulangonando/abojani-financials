@@ -7,6 +7,7 @@ import type {
   Forecast,
   ForecastResponse,
   HistoryResponse,
+  NowcastLive,
 } from "./types";
 
 const BASE = import.meta.env.VITE_API_BASE ?? "/api";
@@ -51,4 +52,7 @@ export const api = {
 
   factors: (ticker: string, target: string) =>
     get<FactorsResponse>("/context" + q({ ticker, target })),
+
+  // Live same-half nowcast belief (all tickers, all methods in one payload).
+  nowcastLive: () => get<NowcastLive>("/nowcast/live"),
 };

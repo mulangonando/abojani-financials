@@ -107,6 +107,41 @@ export interface CurrentHalf {
   recent_cbr_decisions: CbrDecision[];
 }
 
+// ---- Live nowcast (/nowcast/live): the same-half, in-progress belief. ----
+export interface NowcastBelief {
+  ticker: string;
+  half_start: string;
+  half_end: string;
+  elapsed_fraction: number; // 0..1 — how far into the current half we are
+  prior_level: number | null; // last reported half's level (the anchor)
+  growth: number; // same-half growth vs prior (fraction)
+  direction: "up" | "down";
+  point_level: number | null;
+  p_down?: number; // quantile methods only
+  downside_level?: number;
+  interval?: [number, number]; // [q10, q90] levels
+}
+export interface NowcastTargetBlock {
+  as_of: string;
+  data_as_of?: string;
+  target: string;
+  method: string;
+  stale_sources: string[];
+  beliefs: NowcastBelief[];
+}
+export interface NowcastMethodBlock {
+  pdown_threshold: number | null;
+  targets: Record<string, NowcastTargetBlock>;
+}
+export interface NowcastLive {
+  built_at: string;
+  as_of: string;
+  stale_sources: string[];
+  primary: string; // method key, e.g. "tabpfn_quantile"
+  benchmark: string | null; // e.g. "seasonal"
+  methods: Record<string, NowcastMethodBlock>;
+}
+
 export function isError(x: unknown): x is { error: string } {
   return !!x && typeof x === "object" && "error" in (x as Record<string, unknown>);
 }

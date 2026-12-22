@@ -3,8 +3,9 @@ import { api } from "../api";
 import { useAsync } from "../hooks";
 import type { Palette } from "../theme";
 import { methodName } from "../format";
-import { Card, ErrorState, Loading } from "../components/ui";
+import { Card, ErrorState, Loading, Empty } from "../components/ui";
 import { ForecastSummary } from "../components/ForecastSummary";
+import { NowcastCard } from "../components/NowcastCard";
 import { DriversChart } from "../components/DriversChart";
 import { BacktestTrackRecord } from "../components/BacktestTrackRecord";
 import { ModelComparisonTable } from "../components/ModelComparisonTable";
@@ -42,6 +43,7 @@ export function Ticker({
     [ticker, target, method],
   );
   const backtestA = useAsync(() => api.backtestSeries(ticker, target, method), [ticker, target, method]);
+  const nowcastA = useAsync(() => api.nowcastLive(), []); // ticker-independent payload
 
   // Offer only installed methods; fall back the selection if it's unavailable.
   const installed = catalogA.data?.methods;
@@ -89,6 +91,15 @@ export function Ticker({
               palette={palette} />}
         </Card>
       </div>
+
+      <Card
+        title="Live nowcast — current half"
+        caption="The half in progress: anchored on history & seasonality, nudged by the market signals seen so far (updates daily). AI vs ML vs seasonal benchmark."
+      >
+        {nowcastA.loading ? <Loading what="nowcast" /> :
+          nowcastA.error ? <Empty note="Live nowcast not available yet — run the recompute." /> :
+          <NowcastCard live={nowcastA.data!} ticker={ticker} target={target} palette={palette} />}
+      </Card>
 
       <Card title="Track record" caption={`How ${methodName(method)} would have predicted past half-years vs the drift benchmark`}>
         {backtestA.loading ? <Loading what="backtest" /> :
