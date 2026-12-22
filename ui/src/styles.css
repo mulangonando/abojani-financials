@@ -22,6 +22,35 @@
   --bad: #eb6263;
   color-scheme: dark;
 }
+/* Abojani brand theme (default) — clean light surface, brand olive/lime green
+   accent, slate-navy ink, soft green-tinted page. */
+:root[data-theme="brand"] {
+  --surface-1: #ffffff;
+  --page: #f4f7ec;
+  --text-primary: #283d47;
+  --text-secondary: #5f7079;
+  --grid: #e8ecdf;
+  --baseline: #cdd6bf;
+  --border: rgba(40, 61, 71, 0.12);
+  --good: #4e7d1c;
+  --bad: #cf2e2e;
+  --accent: #6d8c2e;
+  --accent-strong: #557019;
+  --accent-light: #9ec04c;
+  color-scheme: light;
+}
+/* Branded chrome touches, scoped to the brand theme only. */
+:root[data-theme="brand"] .app-header {
+  border-bottom: 2px solid var(--accent);
+}
+:root[data-theme="brand"] .app-header h1,
+:root[data-theme="brand"] .app-header h1 .link {
+  color: var(--accent-strong);
+}
+:root[data-theme="brand"] .toggle:hover,
+:root[data-theme="brand"] .ticker-card:hover {
+  border-color: var(--accent);
+}
 
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }

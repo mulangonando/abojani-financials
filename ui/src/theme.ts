@@ -41,20 +41,41 @@ export const DARK: Palette = {
   good: "#0aac23",
 };
 
-export type ThemeMode = "light" | "dark" | "system";
+// Abojani brand theme (default): a clean light surface with the brand olive/lime
+// green as the accent and a slate-navy ink, inspired by abojani.com. Chart series
+// stay the CVD-validated hues (blue/orange/violet); only the chrome, the "up"
+// green and the grid take the brand colors.
+export const BRAND: Palette = {
+  surface: "#ffffff",
+  text: "#283d47", // brand slate-navy
+  textSecondary: "#5f7079",
+  grid: "#e8ecdf", // green-tinted gridlines
+  axis: "#cdd6bf",
+  series1: "#257de0", // validated — actual / history
+  series2: "#f47230", // validated — predicted (AI)
+  baseline: "#6a4ce2", // validated — benchmark overlay
+  negative: "#cf2e2e", // brand red — down
+  good: "#4e7d1c", // brand olive-green — up (darkened for contrast on white)
+};
 
-function resolve(mode: ThemeMode): "light" | "dark" {
+export type ThemeMode = "brand" | "light" | "dark" | "system";
+type Resolved = "brand" | "light" | "dark";
+
+function resolve(mode: ThemeMode): Resolved {
   if (mode === "system") {
     return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   }
   return mode;
 }
 
+const PALETTES: Record<Resolved, Palette> = { brand: BRAND, light: LIGHT, dark: DARK };
+
 export function useTheme() {
   const [mode, setMode] = useState<ThemeMode>(
-    () => (localStorage.getItem("theme") as ThemeMode) || "system",
+    // Default to the brand theme; a returning user's saved choice still wins.
+    () => (localStorage.getItem("theme") as ThemeMode) || "brand",
   );
-  const [resolved, setResolved] = useState<"light" | "dark">(() => resolve(mode));
+  const [resolved, setResolved] = useState<Resolved>(() => resolve(mode));
 
   useEffect(() => {
     localStorage.setItem("theme", mode);
@@ -71,5 +92,5 @@ export function useTheme() {
     }
   }, [mode]);
 
-  return { mode, setMode, resolved, palette: resolved === "dark" ? DARK : LIGHT };
+  return { mode, setMode, resolved, palette: PALETTES[resolved] };
 }

@@ -370,3 +370,31 @@ insertion order into `fx_rates_daily` (`UNIQUE(pair,date)` + `INSERT OR IGNORE`)
 `scripts/validate_fx_source.py` added (reusable source-vs-CBK check). `tests/test_alpha_vantage_fx.py`
 (7) + `tests/test_yahoo_fx.py` (7), all network-free. Key: `ABOJANI_ALPHAVANTAGE_API_KEY` (env only,
 never logged). JPY/KES still stale when CBK is down (Yahoo lacks it; AV majors only).
+
+---
+
+## Re-run after SCOM attributable net_profit + EPS features (2026-12-23)
+
+Re-ran the same-half nowcast backtest (`scripts/nowcast_report.py --target net_profit --tabpfn`)
+on the corrected data (SCOM net_profit switched from group PAT to attributable-to-owners; EPS
+added as a feature). Pooled n = **259** (was 257/241).
+
+Lead-time + near-close (f=1.00) vs the step-1 next-half baseline:
+
+| method (nowcast) | down% | rev% | dir% | note |
+|---|---|---|---|---|
+| lightgbm (point), f≈0.17–0.50 | **63.5–64.4** | 81.2 | 66–68 | best down-caller |
+| lightgbm_quantile (default thr) | 56.7–62.5 | **84.4–85.1** | 64 | best reversal-recall |
+| tabpfn (point) | 49–53 | 81–84 | 67–69 | up-biased, rides momentum on downs |
+| seasonal (benchmark) | 50.0 | 68.8 | 64.9 | flat (no markers) |
+| step-1 next-half TabPFN | 55.1 | 86.2 | 68.0 | the baseline |
+| step-1 drift | 27.6 | 41.4 | 53.1 | momentum benchmark |
+
+**Finding.** The core conclusion survives the data correction but is **more modest** than the
+earlier tuned headline: the nowcast still calls **downs** better than forecasting from the prior
+half (lightgbm nowcast ~63–64% vs next-half TabPFN 55.1% vs drift 27.6%), and reversal-recall
+(~85%) sits on par with the forecast (86.2%). Point TabPFN stays up-biased on downs (≈51%); the
+down-catching comes from the lightgbm / quantile variants. Removing SCOM's artificial HY25 10bn
+dip smoothed its series, trimming some reversal signal. NOTE: this run used **default** P(down)
+thresholds; the larger down-accuracy gains (67–85%) came from the tuned threshold sweep
+(`scripts/nowcast_tabpfn.py` / `rescore_quantile`), not re-run here.
