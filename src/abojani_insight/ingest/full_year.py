@@ -43,6 +43,20 @@ FY_DATA_ROOT = Path(
 
 _FIELDS = ("net_profit", "profit_before_tax", "revenue")
 
+# EPS is an annual per-share figure (KES/share) and is NOT scaled by unit_scale
+# (unlike the KES-billion P&L flows). Matched by its own label set.
+_EPS_LABELS = ("earnings per share", "eps")
+
+
+def _eps_row(labels: list[str]) -> int | None:
+    from abojani_insight.ingest.statements import _norm
+
+    for i, label in enumerate(labels):
+        n = _norm(label)
+        if (n == "eps" or n.startswith("earnings per share")) and "book" not in n and "dividend" not in n:
+            return i
+    return None
+
 
 @dataclass(frozen=True)
 class FullYearSpec:
@@ -67,9 +81,14 @@ class FullYearResult:
 
 
 def parse_full_year(grid: pd.DataFrame, spec: FullYearSpec) -> dict[int, dict]:
-    """Return ``{fiscal_year: {field: value_in_millions}}`` from a FY workbook."""
+    """Return ``{fiscal_year: {field: value_in_millions}}`` from a FY workbook.
+
+    The three P&L flows are scaled to KES millions; ``eps`` (when present) is an
+    annual per-share figure carried through unscaled.
+    """
     labels = grid.iloc[:, spec.label_col].tolist()
     field_rows = {f: _find_field_row(labels, f) for f in _FIELDS}
+    eps_row = _eps_row(labels)
     header = grid.iloc[spec.header_row]
 
     out: dict[int, dict] = {}
@@ -84,6 +103,10 @@ def parse_full_year(grid: pd.DataFrame, spec: FullYearSpec) -> dict[int, dict]:
             value = coerce_float(grid.iloc[row, col])
             if value is not None:
                 rec[fname] = round(value * spec.unit_scale, 6)
+        if eps_row is not None:
+            eps_val = coerce_float(grid.iloc[eps_row, col])
+            if eps_val is not None:
+                rec["eps"] = round(eps_val, 6)  # per-share: not unit-scaled
         if rec:
             out[year] = rec
     return out
@@ -127,6 +150,11 @@ def derive_h2(spec: FullYearSpec, fy_by_year: dict[int, dict], h1: dict[str, dic
             "net_profit": None,
             "profit_before_tax": None,
             "revenue": None,
+            # The fiscal year's EPS becomes known at the full-year report, which
+            # lands with (or after) this H2 period — the same reporting basis as
+            # the H2 flows derived here — so attach it to the H2 row as the
+            # latest-known annual per-share figure (a feature, never differenced).
+            "eps": fy.get("eps"),
         }
         has_value = False
         for fname in _FIELDS:

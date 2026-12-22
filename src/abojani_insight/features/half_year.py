@@ -47,6 +47,11 @@ GM_SERIES = {
 CBR_EVENT_TYPE = "policy_rate_cbr"
 
 FUNDAMENTAL_TARGETS = ("net_profit", "profit_before_tax", "revenue")
+# Fundamentals carried as current + lagged *features*. EPS joins the three P&L
+# flows here but is never a forecast target (it is an annual per-share figure,
+# retained as a feature per data_specification.md). Optional in the input frame:
+# absent → emitted as NaN so the matrix schema stays stable.
+FEATURE_FUNDAMENTALS = (*FUNDAMENTAL_TARGETS, "eps")
 LAGS = (1, 2, 3, 4)
 
 # Columns that are identifiers or targets, never fed to the model.
@@ -186,15 +191,18 @@ def build_feature_matrix(
                 "period_index": i,
             }
 
-            # Current (known-at-period-end) fundamentals.
-            for f in FUNDAMENTAL_TARGETS:
-                row[f"cur_{f}"] = _to_float(cur[f])
+            # Current (known-at-period-end) fundamentals + EPS.
+            for f in FEATURE_FUNDAMENTALS:
+                row[f"cur_{f}"] = _to_float(cur[f]) if f in grp.columns else float("nan")
 
             # Lagged fundamentals + a short-horizon change.
-            for f in FUNDAMENTAL_TARGETS:
+            for f in FEATURE_FUNDAMENTALS:
+                present = f in grp.columns
                 for lag in LAGS:
                     j = i - lag
-                    row[f"{f}_lag{lag}"] = _to_float(grp.iloc[j][f]) if j >= 0 else float("nan")
+                    row[f"{f}_lag{lag}"] = (
+                        _to_float(grp.iloc[j][f]) if present and j >= 0 else float("nan")
+                    )
                 lag1 = row[f"{f}_lag1"]
                 row[f"{f}_chg_lag1"] = (
                     row[f"cur_{f}"] - lag1
@@ -339,10 +347,10 @@ def _load_with_conn(conn) -> pd.DataFrame:
     fin = pd.DataFrame(
         conn.execute(
             "SELECT ticker, period_start, period_end, net_profit, "
-            "profit_before_tax, revenue FROM financials_half_year"
+            "profit_before_tax, revenue, eps FROM financials_half_year"
         ).fetchall(),
         columns=["ticker", "period_start", "period_end", "net_profit",
-                 "profit_before_tax", "revenue"],
+                 "profit_before_tax", "revenue", "eps"],
     )
     fx = pd.DataFrame(
         conn.execute("SELECT pair, date, rate FROM fx_rates_daily").fetchall(),

@@ -49,6 +49,13 @@ class StatementSpec:
     first_period_col: int = 2  # 0-based; column C
     unit_scale: float = 1000.0  # KES billions -> KES millions
     layout: str = "template"  # template | safaricom_v2
+    # Optional per-spec override for the net_profit source row. When set, the
+    # matcher looks for a row starting with one of these (normalized) labels
+    # first, falling back to the default PAT / "profit for the year" logic if
+    # none is present on the sheet. Used for Safaricom, whose templates leave
+    # group "Profit After Tax" blank for recent halves but populate "Profit
+    # Attributable to Owners of the Parent" (consistent with the V2 sheet).
+    net_profit_labels: tuple[str, ...] | None = None
 
 
 @dataclass
@@ -126,9 +133,20 @@ def _extract_year(label: object) -> int | None:
     return year if 2000 <= year <= 2100 else None
 
 
-def _find_field_row(labels: list[str], field_name: str) -> int | None:
+def _find_field_row(
+    labels: list[str], field_name: str, net_profit_labels: tuple[str, ...] | None = None
+) -> int | None:
     norms = [_norm(x) for x in labels]
     if field_name == "net_profit":
+        if net_profit_labels:
+            # Spec-level override (e.g. Safaricom reads attributable-to-owners
+            # instead of group PAT). Fall through to the defaults when none of
+            # the override labels are present on this particular sheet.
+            for i, n in enumerate(norms):
+                if any(n.startswith(p) for p in net_profit_labels) and not any(
+                    tok in n for tok in _EXCLUDE
+                ):
+                    return i
         for i, n in enumerate(norms):
             if n.startswith(_NET_PROFIT_PREFIX) and not any(tok in n for tok in _EXCLUDE):
                 return i
@@ -163,7 +181,11 @@ def parse_statement(grid: pd.DataFrame, spec: StatementSpec) -> pd.DataFrame:
     labels = grid.iloc[:, spec.label_col].tolist()
     header_row = grid.iloc[2]  # period headers live in row 3 (0-based index 2)
 
-    field_rows = {f: _find_field_row(labels, f) for f in ("net_profit", "profit_before_tax", "revenue")}
+    field_rows = {
+        "net_profit": _find_field_row(labels, "net_profit", spec.net_profit_labels),
+        "profit_before_tax": _find_field_row(labels, "profit_before_tax"),
+        "revenue": _find_field_row(labels, "revenue"),
+    }
     if field_rows["net_profit"] is None:
         raise ValueError(f"{spec.ticker}: could not locate a 'Profit After Tax' row")
 
@@ -332,6 +354,19 @@ def _build_specs() -> list[StatementSpec]:
                 sheet=sheet,
                 # Safaricom template: labels in col B, periods from col E.
                 first_period_col=4,
+                # Group "Profit After Tax" is left blank for the most recent
+                # halves (HY26/HY27) and mixes in minority/Ethiopia interests in
+                # the earlier Ethiopia years; read attributable-to-owners instead
+                # so the series is fully populated and consistent with the V2
+                # sheet. Both the correct spelling and the workbook's typo
+                # ("Atrributable") are covered; sheets lacking the row fall back
+                # to the default PAT matcher.
+                net_profit_labels=(
+                    "profit attributable to shareholders",
+                    "profit attributable to owners",
+                    "profit atrributable to owners",
+                    "profit atrributable to shareholders",
+                ),
             )
         )
     # Safaricom V2 time-series — historical back to FY2008; loaded LAST so the
