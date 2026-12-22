@@ -131,6 +131,7 @@ def _predict_live(method, hist, live, ycol, lag1, cols, pdown_threshold) -> list
         _fit_point, _fit_quantile, _fit_tabpfn_quantile, _p_down, QUANTILE_TAUS,
         _seasonal_growth,
     )
+    from abojani_insight.services.periods import half_year_label
 
     is_quantile = method in ("lightgbm_quantile", "tabpfn_quantile")
     target = ycol[len(TARGET_PREFIX):-len("_growth")]
@@ -157,10 +158,15 @@ def _predict_live(method, hist, live, ycol, lag1, cols, pdown_threshold) -> list
     out = []
     for g_hat, extra, (_, row) in zip(g, extras, live.iterrows()):
         base = float(row[lag1]) if pd.notna(row[lag1]) else None
+        label = half_year_label(str(row["ticker"]), str(row["period_end"]))
         belief = {
             "ticker": str(row["ticker"]),
             "half_start": str(row["period_start"]),
             "half_end": str(row["period_end"]),
+            "label": label,
+            # 1 or 2 — lets the client compose a live full-year (H1 actual +
+            # nowcast H2) only when the current half is H2.
+            "half": 2 if label.endswith("H2") else (1 if label.endswith("H1") else None),
             "elapsed_fraction": float(row["elapsed_fraction"]),
             "prior_level": base,
             "growth": float(g_hat),

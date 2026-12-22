@@ -74,7 +74,7 @@ export function Ticker({
       </div>
 
       <div className="grid detail-layout">
-        <Card title="History & forecast" caption="Last released result vs the Drift benchmark and the AI model — toggle half-year or full-year">
+        <Card title="History & forecast" caption="Last released result vs the Drift benchmark and the AI model. Toggle half-year or full-year.">
           {histA.loading || compareA.loading ? <Loading what="forecast" /> :
             histA.error ? <ErrorState error={histA.error} /> :
             <ForecastSummary history={histA.data!.history} compare={compareA.data ?? null} palette={palette} />}
@@ -93,11 +93,11 @@ export function Ticker({
       </div>
 
       <Card
-        title="Live nowcast — current half"
-        caption="The half in progress: anchored on history & seasonality, nudged by the market signals seen so far (updates daily). AI vs ML vs seasonal benchmark."
+        title="Live nowcast (current half)"
+        caption="The half in progress: anchored on history and seasonality, nudged by the market signals seen so far (updates daily). AI vs ML vs seasonal benchmark."
       >
         {nowcastA.loading ? <Loading what="nowcast" /> :
-          nowcastA.error ? <Empty note="Live nowcast not available yet — run the recompute." /> :
+          nowcastA.error ? <Empty note="Live nowcast not available yet. Run the recompute." /> :
           <NowcastCard live={nowcastA.data!} ticker={ticker} target={target} palette={palette} />}
       </Card>
 
@@ -108,7 +108,7 @@ export function Ticker({
       </Card>
 
       <div className="grid detail-layout">
-        <Card title="Model comparison" caption="Every method's next-half forecast — click a model to see its backtest">
+        <Card title="Model comparison" caption="Every method's next-half forecast. Click a model to see its backtest.">
           {compareA.loading ? <Loading what="models" /> :
             compareA.error ? <ErrorState error={compareA.error} /> :
             <ModelComparisonTable compare={compareA.data!} current={last} selected={method} onSelect={setMethod} />}

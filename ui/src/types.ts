@@ -112,6 +112,8 @@ export interface NowcastBelief {
   ticker: string;
   half_start: string;
   half_end: string;
+  label?: string; // fiscal label, e.g. "FY27 H2"
+  half?: 1 | 2 | null; // which half; live full-year composes only when half === 2
   elapsed_fraction: number; // 0..1 — how far into the current half we are
   prior_level: number | null; // last reported half's level (the anchor)
   growth: number; // same-half growth vs prior (fraction)

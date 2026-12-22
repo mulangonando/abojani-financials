@@ -24,7 +24,7 @@ async function get<T>(path: string): Promise<T> {
     } catch {
       /* non-JSON error body */
     }
-    throw new Error(`${res.status} ${path}${detail ? ` — ${detail}` : ""}`);
+    throw new Error(`${res.status} ${path}${detail ? `: ${detail}` : ""}`);
   }
   return res.json() as Promise<T>;
 }

@@ -43,7 +43,7 @@ export function DriversChart({
     if (ATTRIBUTION_METHODS.includes(selectedMethod)) {
       return (
         <Empty
-          note={`No ${methodName(selectedMethod)} drivers to show: the model couldn't be fit for this company and target — usually because the latest reported half-year has no value for the selected target — so the forecast fell back to the ${methodName(
+          note={`No ${methodName(selectedMethod)} drivers to show: the model couldn't be fit for this company and target, usually because the latest reported half-year has no value for the selected target, so the forecast fell back to the ${methodName(
             method,
           )} benchmark. Switching the target (top-right) often resolves it.`}
         />

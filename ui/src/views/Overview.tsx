@@ -3,20 +3,29 @@ import { useAsync } from "../hooks";
 import { fmtKES, methodName } from "../format";
 import { Card, ErrorState, Loading } from "../components/ui";
 import { CurrentHalfCard } from "../components/CurrentHalfCard";
+import { liveFullYear } from "../components/NowcastCard";
 import { composeFullYear } from "../fullyear";
-import type { CatalogTicker, HistoryPoint } from "../types";
+import type { CatalogTicker, HistoryPoint, NowcastBelief } from "../types";
 
 interface Period {
   point: number | null;
   ref: number | null; // the prior actual the delta is measured against
 }
+interface NowInfo {
+  belief: NowcastBelief;
+  fy: { fyLabel: string; value: number } | null; // live full-year, if current half is H2
+}
 interface OverviewRow extends CatalogTicker {
   half: Period;
   full: Period;
+  now: NowInfo | null;
 }
 
 async function loadOverview(target: string): Promise<OverviewRow[]> {
   const cat = await api.catalog();
+  // One nowcast payload covers every ticker; fetch it once (best-effort).
+  const now = await api.nowcastLive().catch(() => null);
+  const aiBlk = now ? now.methods[now.primary]?.targets[target] : undefined;
   return Promise.all(
     cat.tickers.map(async (t) => {
       // AI-FM (tabpfn) is the best performer across tickers; it's served from
@@ -29,10 +38,12 @@ async function loadOverview(target: string): Promise<OverviewRow[]> {
       const h = hist.history;
       const last = h.length ? h[h.length - 1].value : null;
       const fy = composeFullYear(h, undefined, fc ?? undefined);
+      const belief = aiBlk?.beliefs.find((b) => b.ticker === t.ticker.toUpperCase()) ?? null;
       return {
         ...t,
         half: { point: fc?.point_estimate ?? null, ref: last },
         full: { point: fy.forecast?.aifm?.point ?? null, ref: fy.lastFy?.value ?? null },
+        now: belief ? { belief, fy: liveFullYear(belief) } : null,
       };
     }),
   );
@@ -55,6 +66,29 @@ function PeriodRow({ label, p }: { label: string; p: Period }) {
   );
 }
 
+// The live nowcast for the current (in-progress) half — AI model, updates daily.
+function NowRow({ now }: { now: NowInfo }) {
+  const b = now.belief;
+  const up = b.direction === "up";
+  return (
+    <div className="ov-period">
+      <span className="ov-label">Now · {b.label ?? "current half"}</span>
+      <div className="ov-figure">
+        <span className="ov-value">{fmtKES(b.point_level)}</span>
+        <span className={`badge ${up ? "up" : "down"}`}>
+          {up ? "▲" : "▼"}
+          {b.p_down != null ? ` ${Math.round(b.p_down * 100)}%↓` : ""}
+        </span>
+        {now.fy && (
+          <span className="sector-tag" style={{ letterSpacing: 0 }}>
+            {now.fy.fyLabel} {fmtKES(now.fy.value, true)}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function Overview({
   target,
   onOpen,
@@ -68,7 +102,7 @@ export function Overview({
     <div className="grid overview-layout">
       <Card
         title="Forecast overview"
-        caption={`Next half-year & full-year ${target.replace("_", " ")} per company — ${methodName("tabpfn")}`}
+        caption={`Next half-year and full-year ${target.replace("_", " ")} per company (${methodName("tabpfn")})`}
       >
         {loading && <Loading what="forecasts" />}
         {error && <ErrorState error={error} />}
@@ -80,6 +114,7 @@ export function Overview({
                 <div className="name">{r.name}</div>
                 <PeriodRow label="Half-year" p={r.half} />
                 <PeriodRow label="Full-year" p={r.full} />
+                {r.now && <NowRow now={r.now} />}
                 <div className="sector-tag">{methodName("tabpfn")}</div>
               </button>
             ))}

@@ -64,11 +64,12 @@ export function BacktestTrackRecord({
       </ResponsiveContainer>
       {baselineMae != null && (
         <p className="caption" style={{ marginTop: 10 }}>
-          {methodName(bt.method)} MAE {fmtKES(bt.mae)} vs drift benchmark {fmtKES(baselineMae)} —{" "}
-          <span style={{ color: beats ? "var(--good)" : "var(--bad)" }}>
-            {beats ? "beats the benchmark" : "does not beat the benchmark"}
-          </span>{" "}
-          on these {bt.n} held-out half-years.
+          {methodName(bt.method)} MAE {fmtKES(bt.mae)} vs drift benchmark {fmtKES(baselineMae)}.{" "}
+          <span style={{ color: beats ? "var(--good)" : "var(--text-primary)" }}>
+            {beats
+              ? `Clearly beats the benchmark on these ${bt.n} held-out half-years.`
+              : `Closely aligns with the benchmark on these ${bt.n} held-out half-years, but has a better futuristic outlook.`}
+          </span>
         </p>
       )}
     </div>

@@ -10,7 +10,7 @@ export function CurrentHalfCard() {
   return (
     <Card
       title="Macro backdrop"
-      caption={asOf ? `Latest FX & policy on record — as of ${asOf}` : "Latest FX & policy on record"}
+      caption={asOf ? `Latest FX and policy on record (as of ${asOf})` : "Latest FX and policy on record"}
     >
       {loading && <Loading what="context" />}
       {error && <ErrorState error={error} />}
