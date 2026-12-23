@@ -5,8 +5,8 @@ import { useTheme, type ThemeMode } from "./theme";
 import { Overview } from "./views/Overview";
 import { Ticker } from "./views/Ticker";
 
-const THEME_ICON: Record<ThemeMode, string> = { brand: "❖", light: "☀︎", dark: "☾", system: "◐" };
-const THEME_NEXT: Record<ThemeMode, ThemeMode> = { brand: "light", light: "dark", dark: "system", system: "brand" };
+const THEME_ICON: Record<ThemeMode, string> = { indigo: "✦", brand: "❖", light: "☀︎", dark: "☾", system: "◐" };
+const THEME_NEXT: Record<ThemeMode, ThemeMode> = { indigo: "brand", brand: "light", light: "dark", dark: "system", system: "indigo" };
 
 export default function App() {
   const { mode, setMode, palette } = useTheme();

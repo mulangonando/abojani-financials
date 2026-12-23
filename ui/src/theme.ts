@@ -58,8 +58,24 @@ export const BRAND: Palette = {
   good: "#4e7d1c", // brand olive-green — up (darkened for contrast on white)
 };
 
-export type ThemeMode = "brand" | "light" | "dark" | "system";
-type Resolved = "brand" | "light" | "dark";
+// Indigo theme (default): dark charcoal surfaces with a vivid purple accent
+// (#7d2dff), inspired by the techconsumerjournal reference. Chart series are the
+// CVD-validated dark hues (blue/orange/violet), checked against this surface.
+export const INDIGO: Palette = {
+  surface: "#272433", // card surface (dark, faint purple)
+  text: "#f4f4f8",
+  textSecondary: "#a7a3b8",
+  grid: "#332f42",
+  axis: "#4a4560",
+  series1: "#338ced", // validated — actual / history
+  series2: "#e76624", // validated — predicted (AI)
+  baseline: "#9887ef", // validated — benchmark overlay
+  negative: "#f16d6d", // down (dark surface)
+  good: "#3ecf8e", // up (dark surface)
+};
+
+export type ThemeMode = "indigo" | "brand" | "light" | "dark" | "system";
+type Resolved = "indigo" | "brand" | "light" | "dark";
 
 function resolve(mode: ThemeMode): Resolved {
   if (mode === "system") {
@@ -68,17 +84,26 @@ function resolve(mode: ThemeMode): Resolved {
   return mode;
 }
 
-const PALETTES: Record<Resolved, Palette> = { brand: BRAND, light: LIGHT, dark: DARK };
+const PALETTES: Record<Resolved, Palette> = { indigo: INDIGO, brand: BRAND, light: LIGHT, dark: DARK };
+// Bumped from "theme" so the new indigo default reaches existing visitors once
+// (their old saved value under "theme" is ignored).
+const STORE_KEY = "abojani-theme";
 
 export function useTheme() {
-  const [mode, setMode] = useState<ThemeMode>(
-    // Default to the brand theme; a returning user's saved choice still wins.
-    () => (localStorage.getItem("theme") as ThemeMode) || "brand",
+  const [mode, setModeState] = useState<ThemeMode>(
+    // Default to the indigo theme; a returning user's explicit choice still wins.
+    () => (localStorage.getItem(STORE_KEY) as ThemeMode) || "indigo",
   );
   const [resolved, setResolved] = useState<Resolved>(() => resolve(mode));
 
+  // Persist only an explicit user choice, so the code default always wins until
+  // the user actually picks a theme (and changing the default later just works).
+  const setMode = (m: ThemeMode) => {
+    localStorage.setItem(STORE_KEY, m);
+    setModeState(m);
+  };
+
   useEffect(() => {
-    localStorage.setItem("theme", mode);
     const apply = () => {
       const r = resolve(mode);
       setResolved(r);

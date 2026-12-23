@@ -22,7 +22,35 @@
   --bad: #eb6263;
   color-scheme: dark;
 }
-/* Abojani brand theme (default) — clean light surface, brand olive/lime green
+/* Indigo theme (default) — dark charcoal surfaces, vivid purple accent
+   (#7d2dff), inspired by the techconsumerjournal reference. */
+:root[data-theme="indigo"] {
+  --surface-1: #272433;
+  --page: #16141e;
+  --text-primary: #f4f4f8;
+  --text-secondary: #a7a3b8;
+  --grid: #332f42;
+  --baseline: #4a4560;
+  --border: rgba(125, 45, 255, 0.22);
+  --good: #3ecf8e;
+  --bad: #f16d6d;
+  --accent: #7d2dff;
+  --accent-strong: #9a5cff;
+  --accent-light: #b794ff;
+  color-scheme: dark;
+}
+:root[data-theme="indigo"] .app-header {
+  border-bottom: 2px solid var(--accent);
+}
+:root[data-theme="indigo"] .app-header h1,
+:root[data-theme="indigo"] .app-header h1 .link {
+  color: var(--accent-light);
+}
+:root[data-theme="indigo"] .toggle:hover,
+:root[data-theme="indigo"] .ticker-card:hover {
+  border-color: var(--accent);
+}
+/* Abojani brand theme — clean light surface, brand olive/lime green
    accent, slate-navy ink, soft green-tinted page. */
 :root[data-theme="brand"] {
   --surface-1: #ffffff;
