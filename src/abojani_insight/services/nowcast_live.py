@@ -232,14 +232,22 @@ def _predict_live(method, hist, live, ycol, lag1, cols, pdown_threshold,
                 belief["downside_level"] = base * (1.0 + extra["g_downside_q25"])
                 belief["interval"] = [base * (1.0 + extra["g_lower_q10"]),
                                       base * (1.0 + extra["g_upper_q90"])]
-        # H1-current case: estimate the full year (H1 nowcast + seasonal H2).
-        if belief["half"] == 1 and belief["point_level"] is not None and raw_fin is not None:
-            ratio, fy_prior = _seasonal_fy_ratio(raw_fin, str(row["ticker"]), target)
-            if ratio is not None:
+        # Attach fy_estimate (full-year point) and fy_prior (last completed FY) to every
+        # belief so callers never have to compose them from prior_level + point_level.
+        # H2-current: fy_estimate = H1_actual + H2_nowcast.
+        # H1-current: fy_estimate = H1_nowcast + H1_nowcast * median(H2/H1 ratio).
+        if raw_fin is not None:
+            h2h1_ratio, fy_prior_val = _seasonal_fy_ratio(raw_fin, str(row["ticker"]), target)
+            if fy_prior_val is not None:
+                belief["fy_prior"] = fy_prior_val
+            if belief["half"] == 2 and belief["prior_level"] is not None and belief["point_level"] is not None:
+                belief["fy_estimate"] = belief["prior_level"] + belief["point_level"]
+            elif belief["half"] == 1 and belief["point_level"] is not None and h2h1_ratio is not None:
                 h1_est = belief["point_level"]
-                belief["fy_estimate"] = h1_est + h1_est * ratio  # H1 + H2_seasonal
-            if fy_prior is not None:
-                belief["fy_prior"] = fy_prior
+                belief["fy_estimate"] = h1_est + h1_est * h2h1_ratio
+        elif belief["half"] == 2 and belief["prior_level"] is not None and belief["point_level"] is not None:
+            # raw_fin unavailable but H2 composition is always valid
+            belief["fy_estimate"] = belief["prior_level"] + belief["point_level"]
         out.append(belief)
     return out
 
