@@ -121,12 +121,65 @@ def live_nowcast(
         return {"as_of": as_of, "target": target, "method": method,
                 "stale_sources": stale, "beliefs": []}
 
-    beliefs = _predict_live(method, hist, live, ycol, lag1, cols, pdown_threshold)
+    beliefs = _predict_live(method, hist, live, ycol, lag1, cols, pdown_threshold,
+                            raw_fin=financials_df)
     return {"as_of": as_of, "data_as_of": data_as_of, "target": target,
             "method": method, "stale_sources": stale, "beliefs": beliefs}
 
 
-def _predict_live(method, hist, live, ycol, lag1, cols, pdown_threshold) -> list[dict]:
+def _seasonal_fy_ratio(
+    financials_df: "pd.DataFrame", ticker: str, target: str
+) -> tuple["float | None", "float | None"]:
+    """Median historical H2/H1 ratio and last full-year total for the ticker/target.
+
+    Used for the H1-current case: ``fy_estimate = H1_nowcast × (1 + median_ratio)``.
+    Returns ``(median_ratio, last_fy_total)``; either may be None when history is thin.
+    """
+    import statistics
+
+    from abojani_insight.services.periods import half_year_label
+
+    grp = financials_df[financials_df["ticker"] == ticker]
+    if target not in grp.columns or grp.empty:
+        return None, None
+
+    half_map: dict[str, dict[str, float]] = {}  # {fy_label: {H1: v, H2: v}}
+    for _, row in grp.iterrows():
+        pe = str(row["period_end"])
+        label = half_year_label(ticker, pe)
+        fy = label.rsplit(" ", 1)[0]  # "FY27 H1" → "FY27"
+        half_key = "H1" if label.endswith("H1") else ("H2" if label.endswith("H2") else None)
+        if half_key is None:
+            continue
+        try:
+            val = float(row[target])
+        except (TypeError, ValueError):
+            continue
+        if pd.notna(val):
+            half_map.setdefault(fy, {})[half_key] = val
+
+    ratios: list[float] = []
+    for fy_label in sorted(half_map):
+        h1v = half_map[fy_label].get("H1")
+        h2v = half_map[fy_label].get("H2")
+        if h1v is not None and h2v is not None and h1v != 0:
+            ratios.append(h2v / h1v)
+
+    # Most recent completed FY total (last FY with both halves).
+    last_fy: float | None = None
+    for fy_label in sorted(half_map, reverse=True):
+        h1v = half_map[fy_label].get("H1")
+        h2v = half_map[fy_label].get("H2")
+        if h1v is not None and h2v is not None:
+            last_fy = h1v + h2v
+            break
+
+    median_ratio = statistics.median(ratios) if ratios else None
+    return median_ratio, last_fy
+
+
+def _predict_live(method, hist, live, ycol, lag1, cols, pdown_threshold,
+                  raw_fin: "pd.DataFrame | None" = None) -> list[dict]:
     from abojani_insight.services.nowcast import (
         _fit_point, _fit_quantile, _fit_tabpfn_quantile, _p_down, QUANTILE_TAUS,
         _seasonal_growth,
@@ -179,6 +232,14 @@ def _predict_live(method, hist, live, ycol, lag1, cols, pdown_threshold) -> list
                 belief["downside_level"] = base * (1.0 + extra["g_downside_q25"])
                 belief["interval"] = [base * (1.0 + extra["g_lower_q10"]),
                                       base * (1.0 + extra["g_upper_q90"])]
+        # H1-current case: estimate the full year (H1 nowcast + seasonal H2).
+        if belief["half"] == 1 and belief["point_level"] is not None and raw_fin is not None:
+            ratio, fy_prior = _seasonal_fy_ratio(raw_fin, str(row["ticker"]), target)
+            if ratio is not None:
+                h1_est = belief["point_level"]
+                belief["fy_estimate"] = h1_est + h1_est * ratio  # H1 + H2_seasonal
+            if fy_prior is not None:
+                belief["fy_prior"] = fy_prior
         out.append(belief)
     return out
 

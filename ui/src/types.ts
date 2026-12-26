@@ -122,6 +122,9 @@ export interface NowcastBelief {
   p_down?: number; // quantile methods only
   downside_level?: number;
   interval?: [number, number]; // [q10, q90] levels
+  // H1-current case: full-year estimate (H1 nowcast + seasonal H2)
+  fy_estimate?: number | null;
+  fy_prior?: number | null; // last completed full-year total (anchor for context)
 }
 export interface NowcastTargetBlock {
   as_of: string;

@@ -13,7 +13,7 @@ interface Period {
 }
 interface NowInfo {
   belief: NowcastBelief;
-  fy: { fyLabel: string; value: number } | null; // live full-year, if current half is H2
+  fy: { fyLabel: string; value: number } | null; // live full-year (H2: H1-actual + H2-nowcast; H1: H1-nowcast + seasonal-H2)
 }
 interface OverviewRow extends CatalogTicker {
   half: Period;

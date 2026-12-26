@@ -16,14 +16,23 @@ function sgnPct(frac: number | null | undefined, digits = 1): string {
   return (frac >= 0 ? "+" : "") + (frac * 100).toFixed(digits) + "%";
 }
 
-// Live full-year = this fiscal year's known H1 actual + the nowcast H2. Only
-// composable when the current half is H2 (so H1 = prior_level is already real).
+// Live full-year composition:
+//   H2-current: H1 actual (prior_level) + H2 nowcast (point_level)
+//   H1-current: H1 nowcast + seasonal H2 estimate (fy_estimate from belief)
 export function liveFullYear(
   b: NowcastBelief | null | undefined,
-): { fyLabel: string; value: number; h1: number } | null {
-  if (!b || b.half !== 2 || b.prior_level == null || b.point_level == null) return null;
-  const fyLabel = b.label ? b.label.replace(/\s*H[12]\s*$/, "") : "FY";
-  return { fyLabel, value: b.prior_level + b.point_level, h1: b.prior_level };
+): { fyLabel: string; value: number; h1: number | null; isH1Case?: true; fyPrior?: number | null } | null {
+  if (!b) return null;
+  if (b.half === 2 && b.prior_level != null && b.point_level != null) {
+    const fyLabel = b.label ? b.label.replace(/\s*H[12]\s*$/, "") : "FY";
+    return { fyLabel, value: b.prior_level + b.point_level, h1: b.prior_level };
+  }
+  if (b.half === 1 && b.fy_estimate != null) {
+    const fyLabel = b.label ? b.label.replace(/\s*H[12]\s*$/, "") : "FY";
+    return { fyLabel, value: b.fy_estimate, h1: null, isH1Case: true,
+             fyPrior: b.fy_prior ?? null };
+  }
+  return null;
 }
 
 function Dot({ color }: { color: string }) {
@@ -78,12 +87,14 @@ export function NowcastCard({
   const ref = rows[0].belief!;
   const stale = live.stale_sources ?? [];
 
-  // Live full-year per method (H1 actual + nowcast H2) — only when current half is H2.
   const fyRows = rows
     .map(({ key, belief }) => ({ key, fy: liveFullYear(belief) }))
     .filter((r) => r.fy);
-  const fyH1 = fyRows.length ? fyRows[0].fy!.h1 : null;
-  const fyLabel = fyRows.length ? fyRows[0].fy!.fyLabel : null;
+  const firstFy = fyRows.length ? fyRows[0].fy! : null;
+  const fyH1 = firstFy?.h1 ?? null;
+  const fyLabel = firstFy?.fyLabel ?? null;
+  const isH1Case = firstFy?.isH1Case === true;
+  const fyPrior = firstFy?.fyPrior ?? null;
 
   return (
     <div className="grid" style={{ gap: 10 }}>
@@ -131,7 +142,9 @@ export function NowcastCard({
       {fyRows.length > 0 && (
         <div style={{ borderTop: `1px solid ${palette.grid}`, paddingTop: 8 }}>
           <div className="caption" style={{ margin: 0 }}>
-            Live full-year {fyLabel} · H1 actual {fmtKES(fyH1, true)} + nowcast H2
+            {isH1Case
+              ? `Full-year estimate ${fyLabel ?? ""} · H1 nowcast + seasonal H2${fyPrior != null ? ` · prior FY ${fmtKES(fyPrior, true)}` : ""}`
+              : `Live full-year ${fyLabel ?? ""} · H1 actual ${fmtKES(fyH1, true)} + nowcast H2`}
           </div>
           <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginTop: 4 }}>
             {fyRows.map(({ key, fy }) => (
@@ -148,9 +161,9 @@ export function NowcastCard({
         </div>
       )}
 
-      {ref.half === 1 && (
+      {ref.half === 1 && !fyRows.length && (
         <p className="empty-note" style={{ marginTop: 0, fontSize: 11 }}>
-          Live full-year opens once this H1 is reported. The back half then nowcasts.
+          Full-year estimate will show once seasonal H2 patterns are available.
         </p>
       )}
 
