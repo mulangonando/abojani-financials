@@ -66,22 +66,29 @@ function PeriodRow({ label, p }: { label: string; p: Period }) {
   );
 }
 
-// The live nowcast for the current (in-progress) half — AI model, updates daily.
+// The live nowcast, summarised as the in-progress full-year estimate (AI model,
+// updates daily). Leads with the composed full-year (H1 actual + H2 nowcast, or
+// H1 nowcast + seasonal H2) and its change vs the last completed full year — the
+// half-year detail lives in the deep-dive card.
 function NowRow({ now }: { now: NowInfo }) {
   const b = now.belief;
-  const up = b.direction === "up";
+  const fyVal = b.fy_estimate ?? now.fy?.value ?? null;
+  const fyPrior = b.fy_prior ?? null;
+  const fyLabel = now.fy?.fyLabel ?? (b.label ? b.label.replace(/\s*H[12]\s*$/, "") : "FY");
+  const pct =
+    fyVal != null && fyPrior != null && fyPrior !== 0
+      ? Math.round((fyVal / fyPrior - 1) * 100)
+      : null;
+  const up = pct != null ? pct >= 0 : b.direction === "up";
   return (
     <div className="ov-period">
-      <span className="ov-label">Now · {b.label ?? "current half"}</span>
+      <span className="ov-label">Live {fyLabel} est</span>
       <div className="ov-figure">
-        <span className="ov-value">{fmtKES(b.point_level)}</span>
-        <span className={`badge ${up ? "up" : "down"}`}>
-          {up ? "▲" : "▼"}
-          {b.p_down != null ? ` ${Math.round(b.p_down * 100)}%↓` : ""}
-        </span>
-        {now.fy && (
-          <span className="sector-tag" style={{ letterSpacing: 0 }}>
-            {now.fy.fyLabel} {fmtKES(now.fy.value, true)}
+        <span className="ov-value">{fmtKES(fyVal)}</span>
+        {pct != null && fyPrior != null && (
+          <span className={`badge ${up ? "up" : "down"}`}>
+            {up ? "▲" : "▼"} {pct >= 0 ? "+" : ""}
+            {pct}% vs {fmtKES(fyPrior, true)}
           </span>
         )}
       </div>
